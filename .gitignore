@@ -1,0 +1,5 @@
+# Không đưa dữ liệu tài khoản hay dữ liệu tải về lên GitHub
+*.json
+cert/
+plugins/
+__pycache__/

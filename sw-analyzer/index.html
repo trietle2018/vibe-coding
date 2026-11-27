@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SW Analyzer – phân tích tài khoản Summoners War</title>
+<style>
+:root{--bg:#0f1218;--panel:#171c25;--panel2:#1e2531;--line:#2a3342;--text:#e6e9ef;--muted:#8a94a6;--acc:#e0a93b;--good:#4cc38a;--bad:#e5645b;--blue:#5aa7e8;
+--water:#5aa7e8;--fire:#e5645b;--wind:#e0c43b;--light:#e8e6d9;--dark:#a07be0}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;letter-spacing:.3px}
+header h1 span{color:var(--acc)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{color:var(--text);background:var(--panel2);border-color:var(--line)}
+nav button:disabled{opacity:.35;cursor:default}
+.spacer{flex:1}
+.filebtn{background:var(--acc);color:#1a1205;border:none;padding:7px 14px;border-radius:6px;font-weight:600;cursor:pointer}
+main{padding:18px 20px;max-width:1500px;margin:0 auto}
+section{display:none}section.on{display:block}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:50px 20px;text-align:center;color:var(--muted);max-width:760px;margin:40px auto}
+.drop.hover{border-color:var(--acc);color:var(--text)}
+.drop h2{color:var(--text);margin:0 0 8px}
+.drop code{background:var(--panel2);padding:2px 6px;border-radius:4px;color:var(--text)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card .k{color:var(--muted);font-size:12px}
+.card .v{font-size:22px;font-weight:600;margin-top:2px}
+.card .s{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.box h3{margin:0 0 10px;font-size:14px;color:var(--acc);font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.bar .lbl{width:110px;color:var(--muted)}
+.bar .track{flex:1;background:var(--panel2);height:14px;border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--acc)}
+.bar .num{width:60px;text-align:right}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.controls label{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px}
+input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 8px;font:inherit}
+input[type=number]{width:70px}
+input[type=search]{width:200px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600;cursor:pointer;user-select:none;z-index:1}
+th.l,td.l{text-align:left}
+tbody tr:hover{background:var(--panel2)}
+tr.sel{background:#2a2414}
+.tablewrap{overflow:auto;max-height:72vh;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.el{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.el1{background:var(--water)}.el2{background:var(--fire)}.el3{background:var(--wind)}.el4{background:var(--light)}.el5{background:var(--dark)}
+.muted{color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}.accent{color:var(--acc)}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12px;margin:1px}
+.spd{color:var(--acc);font-weight:600}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;color:var(--muted)}
+.pager button,.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit}
+.detail{background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:14px;margin:12px 0}
+.runes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.rune{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px}
+.rune b{color:var(--text)}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+.team{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.team{grid-template-columns:1fr}}
+.slotrow{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}
+.slotrow input[list]{width:240px}
+.timeline{width:auto;min-width:460px}.timeline td{text-align:center}
+.timeline td.me{color:var(--good)}.timeline td.en{color:var(--bad)}
+.optgrid{display:grid;grid-template-columns:420px 1fr;gap:14px;align-items:start}
+@media(max-width:1000px){.optgrid{grid-template-columns:1fr}}
+table.mini td,table.mini th{padding:3px 5px;position:static}
+table.mini input[type=number]{width:78px}
+.mainrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0;font-size:13px}
+.mainrow b{width:52px}
+.build{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.build.pinned{border-color:var(--good)}
+.build .hdr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.statline{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:13px}
+.statline span b{font-weight:600}
+.up{color:var(--good)}.down{color:var(--bad)}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:2px 8px;margin:3px;font-size:12px}
+.chip button{background:none;border:none;color:var(--muted);cursor:pointer;padding:0}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:8px;display:none;max-width:380px}
+</style>
+</head>
+<body>
+<header>
+  <h1>SW <span>Analyzer</span></h1>
+  <nav id="nav">
+    <button data-s="home" class="on">Mở file</button>
+    <button data-s="overview" disabled>Tổng quan</button>
+    <button data-s="mons" disabled>Monster &amp; Speed</button>
+    <button data-s="runes" disabled>Rune</button>
+    <button data-s="craft" disabled>Grind / Gem</button>
+    <button data-s="team" disabled>Team RTA</button>
+    <button data-s="plan" disabled>Build theo monster</button>
+    <button data-s="opt" disabled>Optimizer</button>
+  </nav>
+  <div class="spacer"></div>
+  <span id="who" class="muted"></span>
+  <label class="filebtn">Chọn file JSON<input id="file" type="file" accept=".json" multiple hidden></label>
+</header>
+<main>
+
+<section id="s-home" class="on">
+  <div class="drop" id="drop">
+    <h2>Kéo thả file vào đây</h2>
+    <p>Chọn file <code>tên-ID.json</code> do SWEX xuất ra, chọn kèm <code>sw_monster_data.json</code> (tạo bằng <code>python sw_tick.py --names</code>) để có tên monster và dữ liệu skill cho tab "Build theo monster".</p>
+    <p>Mọi xử lý chạy ngay trong trình duyệt của bạn, file không được gửi đi đâu.</p>
+  </div>
+</section>
+
+<section id="s-overview"></section>
+
+<section id="s-mons">
+  <div class="controls">
+    <input type="search" id="m-q" placeholder="Tìm tên monster…">
+    <label>Hệ <select id="m-el"><option value="">Tất cả</option><option value="1">Nước</option><option value="2">Lửa</option><option value="3">Gió</option><option value="4">Sáng</option><option value="5">Tối</option></select></label>
+    <label>Từ <select id="m-star"><option>6</option><option>5</option><option value="1">1</option></select>★</label>
+    <label>Lead SPD % <input type="number" id="m-lead" value="0" min="0" max="40"></label>
+    <label>Tower PvE % <input type="number" id="m-tower" value="15" min="0" max="15"></label>
+    <label><input type="checkbox" id="m-runed" checked> Chỉ con đã có rune</label>
+  </div>
+  <div id="m-detail"></div>
+  <div class="tablewrap"><table id="m-table"></table></div>
+  <div class="pager" id="m-pager"></div>
+  <p class="note">SPD RTA = không tower. Tick RTA dùng tick 1,5%, PvE dùng 7% (có tower). HP/ATK/DEF gồm main stat artifact. Bấm vào một dòng để xem rune.</p>
+</section>
+
+<section id="s-runes">
+  <div id="r-summary"></div>
+  <div class="controls">
+    <label>Set <select id="r-set"><option value="">Tất cả</option></select></label>
+    <label>Slot <select id="r-slot"><option value="">Tất cả</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+    <label>Main <select id="r-main"><option value="">Tất cả</option></select></label>
+    <label>Vị trí <select id="r-loc"><option value="">Tất cả</option><option value="inv">Trong kho</option><option value="eq">Đang mặc</option></select></label>
+    <label>Eff ≥ <input type="number" id="r-eff" value="0" min="0" max="150"></label>
+    <label>SPD sub ≥ <input type="number" id="r-spd" value="0" min="0" max="45"></label>
+    <label><input type="checkbox" id="r-sell"> Gợi ý nên bán</label>
+  </div>
+  <div class="tablewrap"><table id="r-table"></table></div>
+  <div class="pager" id="r-pager"></div>
+  <p class="note">Efficiency = (tỉ lệ main + Σ innate/sub ÷ giá trị tối đa) ÷ 2,8 — công thức thường dùng ở các tool rune (max sub: SPD 30, CR 30, CD 35, %/ACC/RES 40, HP 1875, ATK/DEF 100). Sub có grind tính cả grind, nên rune grind tốt có thể vượt 100%. "Nên bán" = rune trong kho, +12 trở lên, eff dưới ngưỡng và SPD sub dưới ngưỡng bạn đặt ở trên (mặc định coi eff &lt; 60% và không có SPD).</p>
+</section>
+
+<section id="s-craft">
+  <div class="controls">
+    <input type="search" id="c-q" placeholder="Lọc theo tên monster…">
+    <label>Monster từ <select id="c-star"><option>6</option><option value="1">1</option></select>★</label>
+    <label>Ưu tiên <select id="c-prio"><option value="spd">SPD trước</option><option value="eff">Tăng efficiency</option></select></label>
+    <label><input type="checkbox" id="c-inv"> Gồm rune trong kho</label>
+  </div>
+  <div class="grid2">
+    <div class="box"><h3>Gợi ý grind</h3><div class="tablewrap"><table id="c-grind"></table></div></div>
+    <div class="box"><h3>Gợi ý gem</h3><div class="tablewrap"><table id="c-gem"></table></div></div>
+  </div>
+  <div class="box"><h3>Kho grindstone &amp; gem</h3><div id="c-inv-table"></div></div>
+  <p class="note">Gợi ý được phân bổ lần lượt theo mức tăng lớn nhất và trừ dần số đá trong kho, nên không gợi ý dùng quá số bạn có. Giá trị tính theo mức tối đa của đá (có thể roll thấp hơn). Grind: chỉ tăng khi giá trị tối đa của đá lớn hơn phần đã grind. Gem: thay sub yếu nhất bằng chỉ số chưa có trên rune, mỗi rune chỉ 1 sub được gem. Đá Ancient chỉ dùng cho rune Ancient và đang tính theo bảng giá trị thường (ước tính thấp). Giá trị gem RES/ACC là ước tính.</p>
+</section>
+
+<section id="s-team">
+  <datalist id="t-list"></datalist>
+  <datalist id="t-own"></datalist>
+  <datalist id="t-all"></datalist>
+  <div class="team">
+    <div class="box"><h3>Đội của bạn (pick 5)</h3>
+      <div id="t-mine"></div>
+      <div class="controls" style="margin-top:8px">
+        <label>Con bị đối thủ cấm <select id="t-ban"></select></label>
+        <label>Leader <select id="t-leader"></select></label>
+      </div>
+      <div id="t-leadinfo" class="note" style="margin-top:0"></div>
+      <div id="t-order"></div>
+    </div>
+    <div class="box"><h3>Pick của đối thủ (ghi lại để phân tích sau)</h3>
+      <div id="t-enemy"></div>
+      <div class="controls" style="margin-top:8px">
+        <label>Con bạn cấm của đối thủ <select id="t-eban"></select></label>
+        <label>Leader đối thủ <select id="t-elead"></select></label>
+      </div>
+      <div class="controls">
+        <label>Pick trước <select id="t-first"><option value="">?</option><option value="me">Bạn</option><option value="en">Đối thủ</option></select></label>
+        <label>Kết quả <select id="t-result"><option value="">Chưa đánh</option><option value="win">Thắng</option><option value="loss">Thua</option></select></label>
+        <input id="t-note" placeholder="Ghi chú (tùy chọn)" style="width:220px">
+      </div>
+      <div class="controls"><button class="filebtn" id="t-save">Lưu trận</button><button class="btn" id="t-clear">Xóa pick đối thủ</button></div>
+    </div>
+  </div>
+  <div class="box"><h3>Nhật ký trận RTA <span id="t-stat" class="muted" style="font-weight:400"></span>
+    <span style="float:right"><button class="btn" id="t-expjson" style="padding:2px 8px">Xuất JSON</button> <button class="btn" id="t-expcsv" style="padding:2px 8px">Xuất CSV</button></span></h3>
+    <div id="t-log"></div>
+  </div>
+</section>
+
+<section id="s-plan">
+  <div class="controls">
+    <input list="t-list" id="p-mon" placeholder="Gõ tên monster của bạn…" style="width:340px">
+    <span id="p-datastate" class="note" style="margin:0"></span>
+  </div>
+  <div id="p-info"></div>
+  <div class="grid2" id="p-targets"></div>
+  <div class="box"><h3>Team đi kèm (từ account của bạn)</h3>
+    <div class="controls">
+      <label>Tính speed theo <select id="p-tmode"><option value="rta">RTA (không totem)</option><option value="guild">Guild (totem 15%)</option></select></label>
+      <label>Lead SPD % <input type="number" id="p-tlead" value="0" min="0" max="40"></label>
+    </div>
+    <div id="p-teams"></div>
+    <div class="box" style="background:var(--panel2);margin-top:10px"><h3>Thêm team của bạn</h3>
+      <div class="controls">
+        <select id="p-ttag"><option value="rta">RTA</option><option value="guild">Guild</option></select>
+        <input list="t-list" id="p-tm1" placeholder="Đồng đội 1" style="width:230px">
+        <input list="t-list" id="p-tm2" placeholder="Đồng đội 2" style="width:230px">
+        <input list="t-list" id="p-tm3" placeholder="Đồng đội 3 (tùy chọn)" style="width:230px">
+        <input list="t-list" id="p-tm4" placeholder="Đồng đội 4 (tùy chọn)" style="width:230px">
+        <button class="btn" id="p-tadd">Lưu team</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="s-opt">
+  <div class="optgrid">
+    <div>
+      <div class="box"><h3>Monster</h3>
+        <input list="t-list" id="o-mon" placeholder="Gõ tên monster…" style="width:100%">
+        <div id="o-cur" class="note"></div>
+        <div class="controls" style="margin-top:8px">
+          <label>Chế độ <select id="o-mode"><option value="rta">RTA (không totem)</option><option value="pve">PvE / GW / Siege</option></select></label>
+          <label>Lead SPD % <input type="number" id="o-lead" value="0" min="0" max="40"></label>
+          <label>Totem % <input type="number" id="o-totem" value="15" min="0" max="15"></label>
+        </div>
+      </div>
+      <div class="box"><h3>Set</h3>
+        <div class="controls"><select id="o-s1"></select><select id="o-s2"></select><select id="o-s3"></select></div>
+        <div class="controls">
+          <label><input type="checkbox" id="o-broken" checked> Cho phép set lẻ</label>
+          <label>Loại set <select id="o-exset" multiple size="3" style="min-width:140px"></select></label>
+        </div>
+        <div class="note" style="margin-top:0">Chọn set 4 món + set 2 món, hoặc tối đa 3 set 2 món. Giữ Ctrl để chọn nhiều set cần loại.</div>
+      </div>
+      <div class="box"><h3>Main stat slot 2 / 4 / 6 <button class="btn" id="o-usecur" style="float:right;padding:2px 8px">Dùng main hiện tại</button></h3>
+        <div id="o-mains"></div>
+        <div class="note" style="margin-top:4px">Không tick ô nào = mọi main.</div>
+      </div>
+      <div class="box"><h3>Chỉ số ưu tiên &amp; giới hạn</h3>
+        <table id="o-stats" class="mini"></table>
+        <div class="note">Ưu tiên: tick chỉ số muốn đẩy, trọng số càng lớn càng quan trọng (tính theo % so với chỉ số hiện tại; CR/RES/ACC tính theo điểm). EHP = HP × (1140 + 3,5 × DEF) / 1000. Eff = efficiency trung bình 6 rune.</div>
+      </div>
+      <div class="box"><h3>Nguồn rune</h3>
+        <div class="controls">
+          <select id="o-src"><option value="self">Kho + rune của chính con này</option><option value="inv">Chỉ rune trong kho</option><option value="all">Tất cả (trừ monster bị khóa)</option></select>
+          <label>Rune từ <select id="o-lvl"><option value="12">+12</option><option value="15">+15</option><option value="0">+0</option></select></label>
+        </div>
+        <div class="controls"><input list="t-list" id="o-lockin" placeholder="Khóa monster (không lấy rune)…" style="width:250px"><button class="btn" id="o-lockadd">Khóa</button></div>
+        <div id="o-locks"></div>
+      </div>
+      <div class="box"><h3>Chạy</h3>
+        <div class="controls">
+          <label>Số build <input type="number" id="o-k" value="10" min="1" max="50"></label>
+          <label>Độ rộng <input type="number" id="o-w" value="60" min="10" max="200"></label>
+          <label>Giới hạn (giây) <input type="number" id="o-t" value="20" min="2" max="300"></label>
+        </div>
+        <button class="filebtn" id="o-run" style="width:100%">Tối ưu</button>
+        <div id="o-prog" class="note"></div>
+      </div>
+    </div>
+    <div>
+      <div class="box"><h3>Build đã ghim <button class="btn" id="o-export" style="float:right;padding:2px 8px">Xuất danh sách</button></h3>
+        <div id="o-pins" class="muted">Chưa có build nào. Rune trong build đã ghim sẽ không được dùng cho monster khác.</div>
+        <textarea id="o-exporttxt" style="display:none;width:100%;height:220px;margin-top:8px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;font:12px monospace"></textarea>
+      </div>
+      <div id="o-res"></div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// ---------- hằng số ----------
+const EL = {1:"Nước",2:"Lửa",3:"Gió",4:"Sáng",5:"Tối"};
+const SETS = {1:"Energy",2:"Guard",3:"Swift",4:"Blade",5:"Rage",6:"Focus",7:"Endure",8:"Fatal",10:"Despair",11:"Vampire",13:"Violent",14:"Nemesis",15:"Will",16:"Shield",17:"Revenge",18:"Destroy",19:"Fight",20:"Determination",21:"Enhance",22:"Accuracy",23:"Tolerance",24:"Seal",25:"Intangible",99:"Mọi set"};
+const FOUR = new Set([3,5,8,10,11,13]);
+const ST = {1:"HP",2:"HP%",3:"ATK",4:"ATK%",5:"DEF",6:"DEF%",8:"SPD",9:"CR",10:"CD",11:"RES",12:"ACC"};
+const SUBMAX = {1:1875,2:40,3:100,4:40,5:100,6:40,8:30,9:30,10:35,11:40,12:40};
+const MAINMAX = {1:2448,2:63,3:160,4:63,5:160,6:63,8:42,9:58,10:80,11:64,12:64};
+const GRADE = {1:"Common",2:"Magic",3:"Rare",4:"Hero",5:"Legend"};
+// giá trị tối đa của grind/gem theo grade (wiki Summoners War)
+const GRIND_MAX = {2:{1:200,2:5,3:12,4:5,5:12,6:5,8:2},3:{1:250,2:6,3:18,4:6,5:18,6:6,8:3},4:{1:450,2:7,3:22,4:7,5:22,6:7,8:4},5:{1:550,2:10,3:30,4:10,5:30,6:10,8:5}};
+const GEM_MAX = {2:{1:220,2:7,3:16,4:7,5:16,6:7,8:4,9:4,10:5,11:7,12:7},3:{1:310,2:9,3:23,4:9,5:23,6:9,8:6,9:5,10:6,11:9,12:9},4:{1:420,2:11,3:30,4:11,5:30,6:11,8:8,9:7,10:8,11:11,12:11},5:{1:580,2:13,3:40,4:13,5:40,6:13,8:10,9:9,10:10,11:13,12:13}};
+const CRAFT = {1:"Gem",2:"Grind",3:"Gem Immemorial",4:"Grind Immemorial",5:"Gem Ancient",6:"Grind Ancient"};
+
+let D=null, NAMES={}, UNITS=[], RUNES=[], OWNER=new Map(), MDATA=null;
+
+// ---------- tiện ích ----------
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(msg,ms=4000){const t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",ms);}
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function nameOf(mid){return NAMES[mid]||NAMES[String(mid)]||("#"+mid)}
+function elDot(a){return `<span class="el el${a}"></span>`}
+const tickOf=(spd,tau)=>spd>0?Math.ceil(100/(tau*spd/100)-1e-9):999;
+const spdForTick=(n,tau)=>Math.ceil(10000/(tau*n)-1e-9);
+
+function runeEffs(r){ // [[type,value(+grind),gem,grind]]
+  const out=[];
+  if(r.prefix_eff&&r.prefix_eff[0]) out.push([r.prefix_eff[0],r.prefix_eff[1],0,0,true]);
+  for(const e of r.sec_eff) out.push([e[0],e[1]+(e[3]||0),e[2]||0,e[3]||0,false]);
+  return out;
+}
+function runeEff(r){
+  const m=r.pri_eff; let s=Math.min(1,(m[1]||0)/(MAINMAX[m[0]]||1));
+  for(const [t,v] of runeEffs(r)) if(SUBMAX[t]) s+=v/SUBMAX[t];
+  return s/2.8*100;
+}
+function runeSpd(r){let s=0;for(const [t,v] of runeEffs(r)) if(t===8) s+=v; return s;}
+function runeVec(r){const s=new Array(13).fill(0);s[r.pri_eff[0]]+=r.pri_eff[1];for(const [t,v] of runeEffs(r)) if(t<13) s[t]+=v;return s;}
+function isAncient(r){return r.class>10}
+function runeStars(r){return r.class%10}
+
+function setCount(runes){const c={};for(const r of runes) c[r.set_id]=(c[r.set_id]||0)+1;return c;}
+const act=(c,id)=>Math.floor((c[id]||0)/(FOUR.has(id)?4:2));
+function setsLabel(c){
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{id=+id;const need=FOUR.has(id)?4:2;return `<span class="pill">${SETS[id]||id} ${n}${n<need?" lẻ":""}</span>`}).join("");
+}
+function unitStats(u,lead=0,tower=0){
+  const runes=u.runes||[]; const s=new Array(13).fill(0);
+  for(const r of runes){const v=runeVec(r);for(let i=0;i<13;i++) s[i]+=v[i];}
+  const c=setCount(runes); const B=u.spd, HP=u.con*15;
+  const sw=act(c,3)?0.25:0;
+  let fh=0,fa=0,fd=0;
+  for(const a of (u.artifacts||[])){const [t,v]=a.pri_effect; if(t===100) fh+=v; else if(t===101) fa+=v; else if(t===102) fd+=v;}
+  const raw=B*(1+lead/100+tower/100+sw)+s[8];
+  return {spdRaw:raw,spd:Math.ceil(raw-1e-9),runeSpd:s[8],
+    hp:HP*(1+(s[2]+15*act(c,1))/100)+s[1]+fh, atk:u.atk*(1+(s[4]+35*act(c,8))/100)+s[3]+fa,
+    def:u.def*(1+(s[6]+15*act(c,2))/100)+s[5]+fd,
+    cr:Math.min(100,u.critical_rate+s[9]+12*act(c,4)), cd:u.critical_damage+s[10]+40*act(c,5),
+    res:Math.min(100,u.resist+s[11]+20*act(c,7)), acc:Math.min(100,u.accuracy+s[12]+20*act(c,6)),
+    sets:c, n:runes.length,
+    eff: runes.length? runes.reduce((a,r)=>a+runeEff(r),0)/runes.length : 0};
+}
+
+// ---------- tải file ----------
+async function readFiles(files){
+  let acct=null;
+  for(const f of files){
+    let j; try{ j=JSON.parse(await f.text()); }catch(e){ toast("Không đọc được "+f.name); continue; }
+    if(j && j.unit_list) acct=j;
+    else if(j && j.monsters && j.skills){
+      MDATA=j; for(const [id,m] of Object.entries(j.monsters)) NAMES[id]=m.n; lsSet("sw_names",NAMES); lsSet("sw_mdata",j);
+      toast(`Đã nạp dữ liệu ${Object.keys(j.monsters).length} monster / ${Object.keys(j.skills).length} skill`);
+    }
+    else if(j && typeof j==="object"){ Object.assign(NAMES,j); lsSet("sw_names",NAMES); toast("Đã nạp "+Object.keys(j).length+" tên monster"); }
+  }
+  if(acct) load(acct); else if(D) renderAll();
+}
+function load(j){
+  D=j; UNITS=j.unit_list.map(u=>({...u,runes:Array.isArray(u.runes)?u.runes:Object.values(u.runes||{})}));
+  OWNER=new Map(); RUNES=[];
+  for(const u of UNITS) for(const r of u.runes){OWNER.set(r.rune_id,u);RUNES.push(r);}
+  for(const r of (j.runes||[])) RUNES.push(r);
+  for(const r of RUNES){r._eff=runeEff(r);r._spd=runeSpd(r);}
+  for(const u of UNITS) u._st=unitStats(u);
+  document.querySelectorAll("nav button").forEach(b=>b.disabled=false);
+  $("#who").textContent=`${j.wizard_info.wizard_name} · Lv ${j.wizard_info.wizard_level}`;
+  const missing=new Set(UNITS.map(u=>u.unit_master_id).filter(id=>!NAMES[id]&&!NAMES[String(id)]));
+  if(missing.size) toast(`Thiếu tên cho ${missing.size} loại monster. Chạy "python sw_tick.py --names" rồi chọn thêm file sw_monster_data.json.`,8000);
+  initFilters(); renderAll(); show("overview");
+}
+function renderAll(){renderOverview();renderMons();renderRunes();renderCraft();initTeam();initOpt();initPlan();}
+
+// ---------- điều hướng ----------
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===id));}
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled) show(b.dataset.s);});
+$("#file").addEventListener("change",e=>readFiles([...e.target.files]));
+const drop=$("#drop");
+["dragover","dragenter"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("hover")}));
+["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("hover")}));
+document.addEventListener("drop",e=>readFiles([...e.dataTransfer.files]));
+Object.assign(NAMES,lsGet("sw_names")||{});
+MDATA=lsGet("sw_mdata")||null;
+
+// ---------- tổng quan ----------
+function bars(rows,max){return rows.map(([l,n])=>`<div class="bar"><span class="lbl">${l}</span><span class="track"><span class="fill" style="width:${max?n/max*100:0}%;display:block"></span></span><span class="num">${fmt(n)}</span></div>`).join("");}
+function renderOverview(){
+  const w=D.wizard_info, six=UNITS.filter(u=>u.class>=6);
+  const inv=D.runes||[], eq=RUNES.length-inv.length;
+  const leg=RUNES.filter(r=>r.class%10===6 && r.rank%10===5).length, anc=RUNES.filter(isAncient).length;
+  const avgEq=RUNES.filter(r=>OWNER.has(r.rune_id)).reduce((a,r)=>a+r._eff,0)/Math.max(1,eq);
+  const byEl=[1,2,3,4,5].map(e=>[elDot(e)+EL[e],six.filter(u=>u.attribute===e).length]);
+  const spdB=[[ "SPD sub 0",0],["1–9",0],["10–14",0],["15–19",0],["20–24",0],["25–29",0],["30+",0]];
+  for(const r of RUNES){const s=r._spd;const i=s===0?0:s<10?1:s<15?2:s<20?3:s<25?4:s<30?5:6;spdB[i][1]++;}
+  const effB=[["<50%",0],["50–60%",0],["60–70%",0],["70–80%",0],["80–90%",0],["90%+",0]];
+  for(const r of RUNES){const e=r._eff;effB[e<50?0:e<60?1:e<70?2:e<80?3:e<90?4:5][1]++;}
+  const fast=[...UNITS].filter(u=>u.class>=6&&u.runes.length).sort((a,b)=>b._st.spd-a._st.spd).slice(0,10);
+  const craft=D.rune_craft_item_list||[]; const cSum={};for(const c of craft) cSum[c.craft_type]=(cSum[c.craft_type]||0)+c.amount;
+  $("#s-overview").innerHTML=`
+  <div class="cards">
+    <div class="card"><div class="k">Summoner</div><div class="v">${esc(w.wizard_name)}</div><div class="s">Lv ${w.wizard_level} · ${esc(w.wizard_last_country||"")}</div></div>
+    <div class="card"><div class="k">Monster</div><div class="v">${fmt(UNITS.length)}</div><div class="s">${fmt(six.length)} con 6★</div></div>
+    <div class="card"><div class="k">Rune</div><div class="v">${fmt(RUNES.length)}</div><div class="s">${fmt(eq)} đang mặc · ${fmt(inv.length)} trong kho</div></div>
+    <div class="card"><div class="k">Rune 6★ Legend / Ancient</div><div class="v">${fmt(leg)} / ${fmt(anc)}</div></div>
+    <div class="card"><div class="k">Eff TB rune đang mặc</div><div class="v">${avgEq.toFixed(1)}%</div></div>
+    <div class="card"><div class="k">Artifact</div><div class="v">${fmt((D.artifacts||[]).length+UNITS.reduce((a,u)=>a+(u.artifacts||[]).length,0))}</div></div>
+    <div class="card"><div class="k">Mana / Crystal</div><div class="v">${(w.wizard_mana/1e6).toFixed(1)}M</div><div class="s">${fmt(w.wizard_crystal)} crystal</div></div>
+    <div class="card"><div class="k">Grind / Gem</div><div class="v">${fmt((cSum[2]||0)+(cSum[4]||0)+(cSum[6]||0))} / ${fmt((cSum[1]||0)+(cSum[3]||0)+(cSum[5]||0))}</div><div class="s">gồm Immemorial &amp; Ancient</div></div>
+  </div>
+  <div class="grid2">
+    <div class="box"><h3>Monster 6★ theo hệ</h3>${bars(byEl,Math.max(...byEl.map(x=>x[1])))}</div>
+    <div class="box"><h3>10 con nhanh nhất (RTA, chưa lead)</h3><table>${fast.map((u,i)=>`<tr><td class="l">${i+1}. ${elDot(u.attribute)}${esc(nameOf(u.unit_master_id))}</td><td class="spd">${u._st.spd}</td><td class="muted">tick ${tickOf(u._st.spd,1.5)}</td></tr>`).join("")}</table></div>
+    <div class="box"><h3>Rune theo tổng SPD sub</h3>${bars(spdB,Math.max(...spdB.map(x=>x[1])))}</div>
+    <div class="box"><h3>Rune theo efficiency</h3>${bars(effB,Math.max(...effB.map(x=>x[1])))}</div>
+  </div>`;
+}
+
+// ---------- monster ----------
+let mSort={k:"spd",d:-1}, mPage=0, mSel=null;
+const M_COLS=[["name","Monster","l"],["el","Hệ","l"],["star","★"],["spd","SPD RTA"],["trta","Tick RTA"],["next","Thiếu → tick"],["spve","SPD PvE"],["tpve","Tick PvE"],["hp","HP"],["atk","ATK"],["def","DEF"],["cr","CR"],["cd","CD"],["res","RES"],["acc","ACC"],["eff","Eff TB"],["sets","Set","l"]];
+function monRows(){
+  const q=$("#m-q").value.trim().toLowerCase(), el=$("#m-el").value, star=+$("#m-star").value, lead=+$("#m-lead").value||0, tower=+$("#m-tower").value||0, runed=$("#m-runed").checked;
+  const rows=[];
+  for(const u of UNITS){
+    if(u.class<star) continue; if(el&&u.attribute!=+el) continue; if(runed&&!u.runes.length) continue;
+    const nm=nameOf(u.unit_master_id); if(q&&!nm.toLowerCase().includes(q)) continue;
+    const r=unitStats(u,lead,0), p=unitStats(u,lead,tower), t=tickOf(r.spd,1.5);
+    rows.push({u,name:nm,el:u.attribute,star:u.class,spd:r.spd,trta:t,next:t>1?spdForTick(t-1,1.5)-r.spd:0,spve:p.spd,tpve:tickOf(p.spd,7),hp:r.hp,atk:r.atk,def:r.def,cr:r.cr,cd:r.cd,res:r.res,acc:r.acc,eff:r.eff,sets:r.sets,n:r.n});
+  }
+  const k=mSort.k,d=mSort.d;
+  rows.sort((a,b)=>{const x=a[k],y=b[k];return (typeof x==="string"?x.localeCompare(y):(x-y))*d;});
+  return rows;
+}
+function renderMons(){
+  const rows=monRows(), per=100, pages=Math.max(1,Math.ceil(rows.length/per)); mPage=Math.min(mPage,pages-1);
+  const head="<thead><tr>"+M_COLS.map(([k,l,c])=>`<th class="${c||""}" data-k="${k}">${l}${mSort.k===k?(mSort.d<0?" ▼":" ▲"):""}</th>`).join("")+"</tr></thead>";
+  const body=rows.slice(mPage*per,(mPage+1)*per).map(r=>`<tr data-id="${r.u.unit_id}" class="${mSel===r.u.unit_id?"sel":""}">
+    <td class="l">${esc(r.name)}${r.n<6?` <span class="bad">(${r.n}/6 rune)</span>`:""}</td><td class="l">${elDot(r.el)}${EL[r.el]}</td><td>${r.star}</td>
+    <td class="spd">${r.spd}</td><td>${r.trta}</td><td class="muted">${r.next?"+"+r.next:"–"}</td><td>${r.spve}</td><td>${r.tpve}</td>
+    <td>${fmt(r.hp)}</td><td>${fmt(r.atk)}</td><td>${fmt(r.def)}</td><td>${r.cr}</td><td>${r.cd}</td><td>${r.res}</td><td>${r.acc}</td><td>${r.eff.toFixed(0)}%</td><td class="l">${setsLabel(r.sets)}</td></tr>`).join("");
+  $("#m-table").innerHTML=head+"<tbody>"+body+"</tbody>";
+  $("#m-pager").innerHTML=`${rows.length} monster · trang ${mPage+1}/${pages} <button data-p="-1">‹</button><button data-p="1">›</button>`;
+}
+function runeCard(r,withOwner){
+  const subs=runeEffs(r).map(([t,v,g,gr,inn])=>`${inn?"<span class='muted'>innate</span> ":""}${ST[t]} <b>${v}</b>${gr?` <span class="muted">(grind ${gr})</span>`:""}${g?" <span class='accent'>gem</span>":""}`).join("<br>");
+  const o=OWNER.get(r.rune_id);
+  return `<div class="rune"><b>Slot ${r.slot_no} · ${SETS[r.set_id]||r.set_id}</b> ${runeStars(r)}★${isAncient(r)?" Ancient":""} +${r.upgrade_curr}
+    <span style="float:right" class="${r._eff>=80?"good":r._eff<60?"bad":""}">${r._eff.toFixed(1)}%</span><br>
+    Main ${ST[r.pri_eff[0]]} <b>${r.pri_eff[1]}</b><br>${subs}${withOwner?`<br><span class="muted">${o?"Trên: "+esc(nameOf(o.unit_master_id))+" ("+EL[o.attribute]+")":"Trong kho"}</span>`:""}</div>`;
+}
+function renderDetail(u){
+  if(!u){$("#m-detail").innerHTML="";return;}
+  const lead=+$("#m-lead").value||0, st=unitStats(u,lead,0), t=tickOf(st.spd,1.5);
+  const ticks=[t-1,t-2,t-3].filter(x=>x>0).map(x=>`tick ${x}: cần ${spdForTick(x,1.5)} (+${spdForTick(x,1.5)-st.spd})`).join(" · ");
+  const rs=[...u.runes].sort((a,b)=>a.slot_no-b.slot_no);
+  $("#m-detail").innerHTML=`<div class="detail"><b style="font-size:16px">${elDot(u.attribute)}${esc(nameOf(u.unit_master_id))}</b>
+   <span class="muted">· ${u.class}★ lv${u.unit_level} · base SPD ${u.spd} + rune ${st.runeSpd}</span>
+   <button class="btn" style="float:right" id="m-close">Đóng</button>
+   <div style="margin-top:6px">SPD RTA <span class="spd">${st.spd}</span> (tick ${t}) · Có speed buff: ${Math.ceil(st.spdRaw*1.3-1e-9)} (tick ${tickOf(Math.ceil(st.spdRaw*1.3-1e-9),1.5)})</div>
+   <div class="muted">${ticks}</div>
+   <div class="runes">${rs.map(r=>runeCard(r,false)).join("")||"<span class='muted'>Chưa có rune</span>"}</div></div>`;
+}
+$("#m-table").addEventListener("click",e=>{
+  const th=e.target.closest("th"); if(th){const k=th.dataset.k; mSort={k,d:mSort.k===k?-mSort.d:(["name","el","sets"].includes(k)?1:-1)}; if(k!=="sets") renderMons(); return;}
+  const tr=e.target.closest("tr[data-id]"); if(tr){mSel=+tr.dataset.id; renderDetail(UNITS.find(u=>u.unit_id===mSel)); renderMons(); $("#m-detail").scrollIntoView({behavior:"smooth",block:"nearest"});}
+});
+$("#m-detail").addEventListener("click",e=>{if(e.target.id==="m-close"){mSel=null;renderDetail(null);renderMons();}});
+$("#m-pager").addEventListener("click",e=>{const p=e.target.dataset.p;if(p){mPage=Math.max(0,mPage+ +p);renderMons();}});
+["#m-q","#m-el","#m-star","#m-lead","#m-tower","#m-runed"].forEach(s=>$(s).addEventListener("input",()=>{mPage=0;renderMons();if(mSel) renderDetail(UNITS.find(u=>u.unit_id===mSel));}));
+
+// ---------- rune ----------
+let rSort={k:"eff",d:-1}, rPage=0;
+function initFilters(){
+  const used=[...new Set(RUNES.map(r=>r.set_id))].sort((a,b)=>(SETS[a]||"").localeCompare(SETS[b]||""));
+  $("#r-set").innerHTML='<option value="">Tất cả</option>'+used.map(s=>`<option value="${s}">${SETS[s]||s}</option>`).join("");
+  $("#r-main").innerHTML='<option value="">Tất cả</option>'+Object.entries(ST).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+}
+function runeRows(){
+  const set=$("#r-set").value, slot=$("#r-slot").value, main=$("#r-main").value, loc=$("#r-loc").value, eff=+$("#r-eff").value||0, spd=+$("#r-spd").value||0, sell=$("#r-sell").checked;
+  const rows=[];
+  for(const r of RUNES){
+    const o=OWNER.get(r.rune_id);
+    if(set&&r.set_id!=+set) continue; if(slot&&r.slot_no!=+slot) continue; if(main&&r.pri_eff[0]!=+main) continue;
+    if(loc==="inv"&&o) continue; if(loc==="eq"&&!o) continue;
+    if(sell){ if(o||r.upgrade_curr<12) continue; const effT=eff||60; if(r._eff>=effT||r._spd>spd) continue; }
+    else { if(r._eff<eff||r._spd<spd) continue; }
+    rows.push(r);
+  }
+  const k=rSort.k,d=rSort.d,key={eff:r=>r._eff,spd:r=>r._spd,slot:r=>r.slot_no,set:r=>SETS[r.set_id]||"",lvl:r=>r.upgrade_curr,main:r=>r.pri_eff[0]}[k]||(r=>r._eff);
+  rows.sort((a,b)=>{const x=key(a),y=key(b);return (typeof x==="string"?x.localeCompare(y):x-y)*d;});
+  return rows;
+}
+function renderRunes(){
+  const rows=runeRows(), per=150, pages=Math.max(1,Math.ceil(rows.length/per)); rPage=Math.min(rPage,pages-1);
+  const cols=[["set","Set","l"],["slot","Slot"],["lvl","★ / +"],["main","Main","l"],["inn","Innate","l"],["subs","Sub (gồm grind)","l"],["spd","SPD"],["eff","Eff"],["own","Vị trí","l"]];
+  const head="<thead><tr>"+cols.map(([k,l,c])=>`<th class="${c||""}" data-k="${k}">${l}${rSort.k===k?(rSort.d<0?" ▼":" ▲"):""}</th>`).join("")+"</tr></thead>";
+  const body=rows.slice(rPage*per,(rPage+1)*per).map(r=>{const o=OWNER.get(r.rune_id);
+    const subs=r.sec_eff.map(e=>`${ST[e[0]]} ${e[1]+(e[3]||0)}${e[3]?"<span class='muted'>*</span>":""}${e[2]?"<span class='accent'>ᴳ</span>":""}`).join(", ");
+    return `<tr><td class="l">${SETS[r.set_id]||r.set_id}</td><td>${r.slot_no}</td><td>${runeStars(r)}★${isAncient(r)?"ᴬ":""} +${r.upgrade_curr}</td>
+    <td class="l">${ST[r.pri_eff[0]]} ${r.pri_eff[1]}</td><td class="l muted">${r.prefix_eff[0]?ST[r.prefix_eff[0]]+" "+r.prefix_eff[1]:""}</td>
+    <td class="l">${subs}</td><td class="${r._spd>=20?"spd":""}">${r._spd||""}</td><td class="${r._eff>=80?"good":r._eff<60?"bad":""}">${r._eff.toFixed(1)}%</td>
+    <td class="l">${o?elDot(o.attribute)+esc(nameOf(o.unit_master_id)):"<span class='muted'>Kho</span>"}</td></tr>`}).join("");
+  $("#r-table").innerHTML=head+"<tbody>"+body+"</tbody>";
+  $("#r-pager").innerHTML=`${fmt(rows.length)} rune · trang ${rPage+1}/${pages} <button data-p="-1">‹</button><button data-p="1">›</button>`;
+  const inv=(D.runes||[]); const sellN=inv.filter(r=>r.upgrade_curr>=12&&r._eff<60&&r._spd===0).length;
+  $("#r-summary").innerHTML=`<div class="cards">
+   <div class="card"><div class="k">Rune trong kho</div><div class="v">${fmt(inv.length)}</div></div>
+   <div class="card"><div class="k">Kho: eff ≥ 80%</div><div class="v good">${fmt(inv.filter(r=>r._eff>=80).length)}</div></div>
+   <div class="card"><div class="k">Kho: SPD sub ≥ 20</div><div class="v spd">${fmt(inv.filter(r=>r._spd>=20).length)}</div></div>
+   <div class="card"><div class="k">Kho: ứng viên bán</div><div class="v bad">${fmt(sellN)}</div><div class="s">+12↑, eff &lt;60%, không SPD</div></div></div>`;
+}
+$("#r-table").addEventListener("click",e=>{const th=e.target.closest("th");if(th&&["set","slot","lvl","main","spd","eff"].includes(th.dataset.k)){const k=th.dataset.k;rSort={k,d:rSort.k===k?-rSort.d:-1};renderRunes();}});
+$("#r-pager").addEventListener("click",e=>{const p=e.target.dataset.p;if(p){rPage=Math.max(0,rPage+ +p);renderRunes();}});
+["#r-set","#r-slot","#r-main","#r-loc","#r-eff","#r-spd","#r-sell"].forEach(s=>$(s).addEventListener("input",()=>{rPage=0;renderRunes();}));
+
+// ---------- grind / gem ----------
+function craftInventory(){
+  const inv=[];
+  for(const c of (D.rune_craft_item_list||[])){
+    const id=c.craft_type_id, set=Math.floor(id/10000), stat=Math.floor(id/100)%100, g=id%100;
+    const anc=c.craft_type>=5, grade=anc?g-10:g, gem=c.craft_type%2===1;
+    inv.push({type:c.craft_type,gem,anc,set,stat,grade,amount:c.amount});
+  }
+  return inv;
+}
+function bannedSub(slot,stat){ return (slot===1&&(stat===5||stat===6))||(slot===3&&(stat===3||stat===4)); }
+function renderCraft(){
+  const q=$("#c-q").value.trim().toLowerCase(), star=+$("#c-star").value, prio=$("#c-prio").value, incInv=$("#c-inv").checked;
+  const inv=craftInventory(); const left=inv.map(x=>x.amount);
+  const cands=[];
+  for(const r of RUNES){
+    const o=OWNER.get(r.rune_id);
+    if(o){ if(o.class<star) continue; if(q&&!nameOf(o.unit_master_id).toLowerCase().includes(q)) continue; }
+    else { if(!incInv||q) continue; if(r.upgrade_curr<12) continue; }
+    const subs=r.sec_eff;
+    // grind
+    subs.forEach((e,i)=>{
+      const [t,v,,gr=0]=e; if(![1,2,3,4,5,6,8].includes(t)) return;
+      inv.forEach((it,k)=>{ if(it.gem||it.stat!==t) return; if(it.set!==99&&it.set!==r.set_id) return; if(it.anc!==isAncient(r)&&it.anc) return;
+        const mx=(GRIND_MAX[it.grade]||{})[t]; if(!mx||mx<=gr) return;
+        const gain=mx-gr; cands.push({kind:"grind",r,o,i,stat:t,from:v+gr,to:v+mx,gain,k,score:gain/SUBMAX[t]*(prio==="spd"&&t===8?3:1)});});
+    });
+    // gem
+    const gemmed=subs.findIndex(e=>e[2]);
+    const present=new Set([r.pri_eff[0],r.prefix_eff[0],...subs.map(e=>e[0])]);
+    subs.forEach((e,i)=>{
+      if(gemmed>=0&&gemmed!==i) return;
+      const [t,v,,gr=0]=e; const cur=(v+gr)/SUBMAX[t];
+      inv.forEach((it,k)=>{ if(!it.gem) return; if(it.set!==99&&it.set!==r.set_id) return; if(it.anc&&!isAncient(r)) return;
+        const ns=it.stat; if(ns!==t&&present.has(ns)) return; if(bannedSub(r.slot_no,ns)) return;
+        const mx=(GEM_MAX[it.grade]||{})[ns]; if(!mx) return;
+        const newVal = ns===t ? mx+gr : mx;   // gem cùng chỉ số giữ phần grind
+        const gain=newVal/SUBMAX[ns]-cur; if(gain<=0.02) return;
+        const spdBonus=prio==="spd"?((ns===8?newVal:0)-(t===8?v+gr:0))/SUBMAX[8]*2:0;
+        cands.push({kind:"gem",r,o,i,stat:t,nstat:ns,from:v+gr,to:newVal,gain,k,score:gain+spdBonus});});
+    });
+  }
+  cands.sort((a,b)=>b.score-a.score);
+  const usedSub=new Set(), usedGemRune=new Set(), outG=[], outM=[];
+  for(const c of cands){
+    if(left[c.k]<=0) continue;
+    const key=c.r.rune_id+":"+c.i; if(usedSub.has(key)) continue;
+    if(c.kind==="gem"){ if(usedGemRune.has(c.r.rune_id)) continue; usedGemRune.add(c.r.rune_id); }
+    usedSub.add(key); left[c.k]--;
+    (c.kind==="grind"?outG:outM).push(c);
+  }
+  const who=c=>c.o?elDot(c.o.attribute)+esc(nameOf(c.o.unit_master_id)):"<span class='muted'>Kho</span>";
+  const item=it=>`${CRAFT[it.type]} ${GRADE[it.grade]||it.grade} ${SETS[it.set]||it.set}`;
+  $("#c-grind").innerHTML="<thead><tr><th class='l'>Monster</th><th>Slot</th><th class='l'>Set</th><th class='l'>Sub</th><th>Hiện</th><th>Tối đa</th><th class='l'>Dùng</th></tr></thead><tbody>"+
+    (outG.slice(0,80).map(c=>`<tr><td class="l">${who(c)}</td><td>${c.r.slot_no}</td><td class="l">${SETS[c.r.set_id]}</td><td class="l ${c.stat===8?"spd":""}">${ST[c.stat]}</td><td>${c.from}</td><td class="good">${c.to} (+${c.gain})</td><td class="l muted">${item(inv[c.k])}</td></tr>`).join("")||"<tr><td class='l muted'>Không có gợi ý</td></tr>")+"</tbody>";
+  $("#c-gem").innerHTML="<thead><tr><th class='l'>Monster</th><th>Slot</th><th class='l'>Set</th><th class='l'>Thay</th><th class='l'>Bằng</th><th class='l'>Dùng</th></tr></thead><tbody>"+
+    (outM.slice(0,80).map(c=>`<tr><td class="l">${who(c)}</td><td>${c.r.slot_no}</td><td class="l">${SETS[c.r.set_id]}</td><td class="l">${ST[c.stat]} ${c.from}</td><td class="l good ${c.nstat===8?"spd":""}">${ST[c.nstat]} ${c.to}</td><td class="l muted">${item(inv[c.k])}</td></tr>`).join("")||"<tr><td class='l muted'>Không có gợi ý</td></tr>")+"</tbody>";
+  // inventory table
+  const agg={};
+  for(const it of inv){const k=`${CRAFT[it.type]}|${GRADE[it.grade]||it.grade}|${ST[it.stat]}`;agg[k]=(agg[k]||0)+it.amount;}
+  const rows=Object.entries(agg).sort((a,b)=>a[0].localeCompare(b[0]));
+  $("#c-inv-table").innerHTML=`<div class="tablewrap"><table><thead><tr><th class="l">Loại</th><th class="l">Grade</th><th class="l">Chỉ số</th><th>Số lượng (mọi set)</th></tr></thead><tbody>${rows.map(([k,n])=>{const [a,b,c]=k.split("|");return `<tr><td class="l">${a}</td><td class="l">${b}</td><td class="l ${c==="SPD"?"spd":""}">${c}</td><td>${n}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+["#c-q","#c-star","#c-prio","#c-inv"].forEach(s=>$(s).addEventListener("input",renderCraft));
+
+// ---------- team RTA ----------
+let teamInit=false, MATCHES=lsGet("sw_matches")||[];
+function unitLabel(u){return `${nameOf(u.unit_master_id)} (${EL[u.attribute]}) · ${u._st.spd} · #${u.unit_id}`;}
+function ownLabel(u){return `${nameOf(u.unit_master_id)} (${EL[u.attribute]}) · #${u.unit_id}`;}
+function findUnit(v){const m=/#(\d+)\s*$/.exec(v||"");return m?UNITS.find(u=>u.unit_id===+m[1]):null;}
+const EL_EN={Water:1,Fire:2,Wind:3,Light:4,Dark:5}, EN_EL={1:"Water",2:"Fire",3:"Wind",4:"Light",5:"Dark"};
+function leadOf(u){ const md=MDATA&&MDATA.monsters[String(u.unit_master_id)]; return md?md.lead:null; }
+// lead có áp dụng trong RTA cho con x không
+function leadApplies(lead,x){
+  if(!lead) return false;
+  if(lead.area==="General") return true;
+  if(lead.area==="Element") return EL_EN[lead.elem]===x.attribute;
+  if(lead.area==="Arena") return true;   // World Arena là biến thể của Arena
+  return false;   // Guild / Dungeon
+}
+function initTeam(){
+  const list=UNITS.filter(u=>u.class>=6&&u.runes.length).sort((a,b)=>nameOf(a.unit_master_id).localeCompare(nameOf(b.unit_master_id)));
+  $("#t-list").innerHTML=[...UNITS].filter(u=>u.class>=6&&u.runes.length).sort((a,b)=>b._st.spd-a._st.spd).map(u=>`<option value="${esc(unitLabel(u))}">`).join("");
+  $("#t-own").innerHTML=list.map(u=>`<option value="${esc(ownLabel(u))}">`).join("");
+  const all=new Set();
+  if(MDATA) for(const m of Object.values(MDATA.monsters)) if(m.aw===1||m.nat>=4) all.add(`${m.n} (${m.el})`);
+  for(const u of UNITS) all.add(`${nameOf(u.unit_master_id)} (${EN_EL[u.attribute]})`);
+  $("#t-all").innerHTML=[...all].sort().map(n=>`<option value="${esc(n)}">`).join("");
+  if(!teamInit){
+    const sv=lsGet("sw_team2")||{};
+    $("#t-mine").innerHTML=[0,1,2,3,4].map(i=>`<div class="slotrow"><span class="muted" style="width:18px">${i+1}</span><input list="t-own" id="tm${i}" placeholder="Monster ${i+1} (gõ tên)" style="width:300px" value="${esc((sv.mine||[])[i]||"")}"></div>`).join("");
+    $("#t-enemy").innerHTML=[0,1,2,3,4].map(i=>`<div class="slotrow"><span class="muted" style="width:18px">${i+1}</span><input list="t-all" id="en${i}" placeholder="Pick ${i+1} của đối thủ" style="width:300px" value="${esc((sv.en||[])[i]||"")}"></div>`).join("");
+    document.querySelectorAll("#s-team input, #s-team select").forEach(el=>el.addEventListener("input",()=>renderTeam()));
+    $("#t-save").addEventListener("click",saveMatch);
+    $("#t-clear").addEventListener("click",()=>{[0,1,2,3,4].forEach(i=>$("#en"+i).value="");["#t-eban","#t-elead","#t-first","#t-result"].forEach(s=>$(s).value="");teamSel.eban="";teamSel.elead="";$("#t-note").value="";renderTeam();});
+    $("#t-log").addEventListener("click",e=>{const i=e.target.dataset.delmatch;if(i!==undefined&&confirmDel(+i)){MATCHES.splice(+i,1);lsSet("sw_matches",MATCHES);renderLog();}});
+    $("#t-expjson").addEventListener("click",()=>download("rta_matches.json",JSON.stringify(MATCHES,null,1),"application/json"));
+    $("#t-expcsv").addEventListener("click",exportCSV);
+    teamInit=true; teamSel={ban:sv.ban||"",lead:sv.lead||"",eban:sv.eban||"",elead:sv.elead||""};
+  }
+  renderTeam(); renderLog();
+}
+let teamSel={};
+function confirmDel(i){ return true; }
+function fillSelect(sel,opts,keep,empty){
+  const cur=keep; $(sel).innerHTML=`<option value="">${empty}</option>`+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  $(sel).value=opts.some(([v])=>v===cur)?cur:"";
+}
+function renderTeam(){
+  const mine=[0,1,2,3,4].map(i=>$("#tm"+i).value.trim());
+  const en=[0,1,2,3,4].map(i=>$("#en"+i).value.trim());
+  const units=mine.map(findUnit);
+  // giữ lựa chọn hiện tại của các ô select
+  const SELID={ban:"#t-ban",lead:"#t-leader",eban:"#t-eban",elead:"#t-elead"};
+  for(const k in SELID){const el=$(SELID[k]); if(el&&el.options.length) teamSel[k]=el.value;}
+  const mineOpts=units.map((u,i)=>u?[String(u.unit_id),nameOf(u.unit_master_id)+" ("+EL[u.attribute]+")"]:null).filter(Boolean);
+  fillSelect("#t-ban",mineOpts,teamSel.ban,"Chưa biết");
+  const banId=$("#t-ban").value;
+  fillSelect("#t-leader",mineOpts.filter(([v])=>v!==banId),teamSel.lead,"Không có lead");
+  const enOpts=en.filter(Boolean).map(n=>[n,n]);
+  fillSelect("#t-eban",enOpts,teamSel.eban,"Chưa biết");
+  fillSelect("#t-elead",enOpts.filter(([v])=>v!==$("#t-eban").value),teamSel.elead,"Chưa biết");
+  for(const k in SELID) teamSel[k]=$(SELID[k]).value;
+  lsSet("sw_team2",{mine,en,...teamSel});
+  // lead
+  const leader=units.find(u=>u&&String(u.unit_id)===teamSel.lead), lead=leader?leadOf(leader):null;
+  const fighters=units.filter(u=>u&&String(u.unit_id)!==banId);
+  let info="";
+  if(leader&&!MDATA) info=`Chưa có dữ liệu skill nên không đọc được leader skill. Chọn thêm file <code>sw_monster_data.json</code>.`;
+  else if(leader&&!lead) info=`${esc(nameOf(leader.unit_master_id))} không có leader skill.`;
+  else if(lead){
+    const ok=lead.area==="General"||lead.area==="Element"||lead.area==="Arena";
+    info=`Lead: <b>${esc(lead.attr)} +${lead.amt}%</b> · ${esc(lead.area)}${lead.elem?" ("+esc(lead.elem)+")":""}`+
+      (ok?` · áp dụng cho: ${fighters.filter(x=>leadApplies(lead,x)).map(x=>esc(nameOf(x.unit_master_id))).join(", ")||"không con nào"}${lead.area==="Arena"?" <span class='muted'>(lead Arena có hiệu lực trong RTA)</span>":""}`
+         :` · <span class="bad">lead khu vực ${esc(lead.area)} không tính trong RTA</span>`);
+  }
+  $("#t-leadinfo").innerHTML=info;
+  // thứ tự ra lượt đầu (chỉ đội mình, đã trừ con bị cấm, có lead speed)
+  const spdLead=lead&&/speed/i.test(lead.attr||"")?lead.amt:0;
+  const order=fighters.map(x=>{const L=leadApplies(lead,x)?spdLead:0; return {x,spd:unitStats(x,L,0).spdRaw};}).sort((a,b)=>b.spd-a.spd);
+  $("#t-order").innerHTML=order.length?`<div class="note">Thứ tự ra lượt đầu của đội (${order.length} con vào trận${spdLead?", đã tính lead speed":""}):</div>
+    <ol style="margin:4px 0 0 18px;padding:0">${order.map(o=>`<li>${elDot(o.x.attribute)}${esc(nameOf(o.x.unit_master_id))}</li>`).join("")}</ol>`:"";
+}
+function saveMatch(){
+  const mine=[0,1,2,3,4].map(i=>findUnit($("#tm"+i).value)).filter(Boolean);
+  const en=[0,1,2,3,4].map(i=>$("#en"+i).value.trim()).filter(Boolean);
+  if(mine.length<5) return toast("Chọn đủ 5 con của bạn");
+  if(en.length<5) return toast("Nhập đủ 5 pick của đối thủ");
+  const nm=id=>{const u=mine.find(x=>String(x.unit_id)===id);return u?nameOf(u.unit_master_id)+" ("+EN_EL[u.attribute]+")":"";};
+  MATCHES.unshift({t:new Date().toISOString(),
+    me:mine.map(u=>({id:u.unit_master_id,n:nameOf(u.unit_master_id)+" ("+EN_EL[u.attribute]+")"})),
+    meBan:nm($("#t-ban").value), meLead:nm($("#t-leader").value),
+    en, enBan:$("#t-eban").value, enLead:$("#t-elead").value,
+    first:$("#t-first").value, result:$("#t-result").value, note:$("#t-note").value.trim()});
+  lsSet("sw_matches",MATCHES); renderLog(); toast("Đã lưu trận");
+}
+function renderLog(){
+  const w=MATCHES.filter(m=>m.result==="win").length, l=MATCHES.filter(m=>m.result==="loss").length;
+  $("#t-stat").textContent=MATCHES.length?`· ${MATCHES.length} trận · ${w} thắng / ${l} thua${w+l?" ("+Math.round(w/(w+l)*100)+"%)":""}`:"";
+  if(!MATCHES.length){$("#t-log").innerHTML="<span class='muted'>Chưa có trận nào. Nhật ký lưu trong trình duyệt này; nhớ xuất JSON/CSV định kỳ để giữ dữ liệu.</span>";return;}
+  const res={win:"<span class='good'>Thắng</span>",loss:"<span class='bad'>Thua</span>","":"<span class='muted'>–</span>"};
+  $("#t-log").innerHTML=`<div class="tablewrap"><table><thead><tr><th class="l">Ngày</th><th class="l">Đội bạn</th><th class="l">Bị cấm</th><th class="l">Lead</th><th class="l">Đối thủ</th><th class="l">Bạn cấm</th><th class="l">Lead địch</th><th>Pick trước</th><th>KQ</th><th class="l">Ghi chú</th><th></th></tr></thead><tbody>${
+    MATCHES.map((m,i)=>`<tr><td class="l muted">${m.t.slice(0,10)}</td><td class="l">${m.me.map(x=>esc(x.n)).join(", ")}</td><td class="l">${esc(m.meBan||"?")}</td><td class="l">${esc(m.meLead||"–")}</td><td class="l">${m.en.map(esc).join(", ")}</td><td class="l">${esc(m.enBan||"?")}</td><td class="l">${esc(m.enLead||"?")}</td><td>${m.first==="me"?"Bạn":m.first==="en"?"Địch":"?"}</td><td>${res[m.result||""]}</td><td class="l">${esc(m.note||"")}</td><td><button class="btn" data-delmatch="${i}" style="padding:1px 7px">✕</button></td></tr>`).join("")}</tbody></table></div>`;
+}
+function download(name,text,type){
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+}
+function exportCSV(){
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const head=["date","me1","me2","me3","me4","me5","me_banned","me_leader","en1","en2","en3","en4","en5","en_banned","en_leader","first_pick","result","note"];
+  const rows=MATCHES.map(m=>[m.t,...m.me.map(x=>x.n),m.meBan,m.meLead,...m.en,m.enBan,m.enLead,m.first,m.result,m.note].map(q).join(","));
+  download("rta_matches.csv","﻿"+[head.join(","),...rows].join("\n"),"text/csv");
+}
+
+// =====================================================================
+// ---------- OPTIMIZER ----------
+// thứ tự chỉ số trong vector: hp, atk, def, spd, cr, cd, res, acc, eff(tổng eff/6)
+const OK = ["hp","atk","def","spd","cr","cd","res","acc","eff"];
+const OLBL = {hp:"HP",atk:"ATK",def:"DEF",spd:"SPD",cr:"CR",cd:"CD",res:"RES",acc:"ACC",eff:"Eff",ehp:"EHP"};
+const MAIN_OPTS = {2:[8,2,4,6,1,3,5],4:[2,4,6,9,10,1,3,5],6:[2,4,6,11,12,1,3,5]};
+let optInit=false, optRunning=null, LOCKS=new Set(lsGet("sw_locks")||[]), PINS=lsGet("sw_pins")||[];
+const ehpOf=(hp,def)=>hp*(1140+3.5*def)/1000;
+
+function runeContrib(u,r){
+  const v=runeVec(r), HP=u.con*15;
+  return [HP*v[2]/100+v[1], u.atk*v[4]/100+v[3], u.def*v[6]/100+v[5], v[8], v[9], v[10], v[11], v[12], r._eff/6];
+}
+function optBase(u,mode,lead,totem){
+  const t=mode==="rta"?0:totem/100; let fh=0,fa=0,fd=0;
+  for(const a of (u.artifacts||[])){const [ty,v]=a.pri_effect; if(ty===100) fh+=v; else if(ty===101) fa+=v; else if(ty===102) fd+=v;}
+  return [u.con*15+fh, u.atk+fa, u.def+fd, u.spd*(1+t+lead/100), u.critical_rate, u.critical_damage, u.resist, u.accuracy, 0];
+}
+function bonusVec(u,cnt){
+  const HP=u.con*15, b=new Array(9).fill(0), pr=id=>Math.floor((cnt[id]||0)/2), fo=id=>Math.floor((cnt[id]||0)/4);
+  b[0]+=HP*0.15*pr(1); b[2]+=u.def*0.15*pr(2); b[4]+=12*pr(4); b[7]+=20*pr(6); b[6]+=20*pr(7);
+  b[3]+=u.spd*0.25*fo(3); b[1]+=u.atk*0.35*fo(8); b[5]+=40*fo(5);
+  return b;
+}
+function finalStats(base,tot,bon){
+  const s={}; OK.forEach((k,i)=>s[k]=base[i]+tot[i]+bon[i]);
+  s.spd=Math.ceil(s.spd-1e-9); for(const k of ["cr","res","acc"]) s[k]=Math.min(100,s[k]);
+  s.ehp=ehpOf(s.hp,s.def); return s;
+}
+
+function initOpt(){
+  if(!optInit){
+    const opts='<option value="">—</option>'+Object.entries(SETS).filter(([k])=>k!=="99").sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>`<option value="${k}">${v}${FOUR.has(+k)?" (4)":""}</option>`).join("");
+    ["#o-s1","#o-s2","#o-s3"].forEach(s=>$(s).innerHTML=opts);
+    $("#o-exset").innerHTML=Object.entries(SETS).filter(([k])=>k!=="99").sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+    $("#o-mains").innerHTML=[2,4,6].map(sl=>`<div class="mainrow"><b>Slot ${sl}</b>${MAIN_OPTS[sl].map(m=>`<label><input type="checkbox" data-sl="${sl}" value="${m}"> ${ST[m]}</label>`).join("")}</div>`).join("");
+    const rows=["hp","atk","def","spd","cr","cd","res","acc","ehp","eff"];
+    $("#o-stats").innerHTML=`<tr><th class="l">Chỉ số</th><th>Ưu tiên</th><th>Trọng số</th><th>Min</th><th>Max</th></tr>`+
+      rows.map(k=>`<tr><td class="l">${OLBL[k]}</td><td><input type="checkbox" id="of-${k}" ${["hp","def"].includes(k)?"checked":""}></td><td><input type="number" id="ow-${k}" value="1" step="0.5" min="0"></td><td><input type="number" id="omin-${k}"></td><td><input type="number" id="omax-${k}"></td></tr>`).join("");
+    $("#o-mon").addEventListener("input",optShowCur);
+    $("#o-usecur").addEventListener("click",()=>{const u=findUnit($("#o-mon").value);if(!u) return toast("Chọn monster trước");
+      document.querySelectorAll("#o-mains input").forEach(cb=>{const r=u.runes.find(x=>x.slot_no===+cb.dataset.sl);cb.checked=!!r&&r.pri_eff[0]===+cb.value;});});
+    $("#o-lockadd").addEventListener("click",()=>{const u=findUnit($("#o-lockin").value);if(!u) return;LOCKS.add(u.unit_id);lsSet("sw_locks",[...LOCKS]);$("#o-lockin").value="";renderLocks();});
+    $("#o-locks").addEventListener("click",e=>{const id=e.target.dataset.unlock;if(id){LOCKS.delete(+id);lsSet("sw_locks",[...LOCKS]);renderLocks();}});
+    $("#o-run").addEventListener("click",runOpt);
+    $("#o-pins").addEventListener("click",e=>{const i=e.target.dataset.unpin;if(i!==undefined){PINS.splice(+i,1);lsSet("sw_pins",PINS);renderPins();}});
+    $("#o-export").addEventListener("click",exportPins);
+    optInit=true;
+  }
+  // bỏ ghim/khóa không còn tồn tại trong dữ liệu mới
+  const runeIds=new Set(RUNES.map(r=>r.rune_id));
+  PINS=PINS.filter(p=>p.runeIds.every(id=>runeIds.has(id))); lsSet("sw_pins",PINS);
+  renderLocks(); renderPins(); optShowCur();
+}
+function renderLocks(){
+  $("#o-locks").innerHTML=[...LOCKS].map(id=>{const u=UNITS.find(x=>x.unit_id===id);return u?`<span class="chip">${elDot(u.attribute)}${esc(nameOf(u.unit_master_id))}<button data-unlock="${id}">✕</button></span>`:""}).join("")||"<span class='note'>Chưa khóa monster nào.</span>";
+}
+function optShowCur(){
+  const u=findUnit($("#o-mon").value); if(!u){$("#o-cur").textContent="";return;}
+  const st=u._st; $("#o-cur").innerHTML=`Hiện tại: SPD ${st.spd} · HP ${fmt(st.hp)} · ATK ${fmt(st.atk)} · DEF ${fmt(st.def)} · CR ${st.cr} · CD ${st.cd} · RES ${st.res} · ACC ${st.acc} · ${setsLabel(st.sets)}`;
+}
+function num(id){const v=$(id).value;return v===""?null:+v;}
+
+function runOpt(){
+  if(optRunning){optRunning.terminate();optRunning=null;$("#o-run").textContent="Tối ưu";$("#o-prog").textContent="Đã dừng.";return;}
+  const u=findUnit($("#o-mon").value); if(!u) return toast("Chọn monster cần tối ưu");
+  const mode=$("#o-mode").value, lead=+$("#o-lead").value||0, totem=+$("#o-totem").value||0;
+  // set bắt buộc
+  const req={}; for(const s of ["#o-s1","#o-s2","#o-s3"]){const v=+$(s).value; if(v) req[v]=(req[v]||0)+(FOUR.has(v)?4:2);}
+  if(Object.values(req).reduce((a,b)=>a+b,0)>6) return toast("Tổng số món của các set đã chọn vượt quá 6");
+  const exSet=new Set([...$("#o-exset").selectedOptions].map(o=>+o.value));
+  const allowBroken=$("#o-broken").checked;
+  const mains={}; document.querySelectorAll("#o-mains input:checked").forEach(cb=>{(mains[cb.dataset.sl]=mains[cb.dataset.sl]||new Set()).add(+cb.value);});
+  // chỉ số
+  const cur=finalStats(optBase(u,mode,lead,totem), u.runes.reduce((t,r)=>{const c=runeContrib(u,r);return t.map((x,i)=>x+c[i]);},new Array(9).fill(0)), bonusVec(u,setCount(u.runes)));
+  const focus={}, mins={}, maxs={};
+  for(const k of ["hp","atk","def","spd","cr","cd","res","acc","ehp","eff"]){
+    if($("#of-"+k).checked){const w=+$("#ow-"+k).value||0; if(w>0) focus[k]=w/(["cr","res","acc"].includes(k)?100:Math.max(1,cur[k]||1));}
+    const mn=num("#omin-"+k), mx=num("#omax-"+k); if(mn!==null) mins[k]=mn; if(mx!==null) maxs[k]=mx;
+  }
+  if(!Object.keys(focus).length) return toast("Chọn ít nhất một chỉ số ưu tiên");
+  // nguồn rune
+  const src=$("#o-src").value, lvl=+$("#o-lvl").value;
+  const pinned=new Set(); for(const p of PINS) if(p.unit_id!==u.unit_id) p.runeIds.forEach(id=>pinned.add(id));
+  const pool=RUNES.filter(r=>{
+    const o=OWNER.get(r.rune_id);
+    if(o&&o.unit_id!==u.unit_id){ if(src!=="all"||LOCKS.has(o.unit_id)) return false; }
+    if(o&&o.unit_id===u.unit_id&&src==="inv") return false;
+    if(pinned.has(r.rune_id)) return false;
+    if(exSet.has(r.set_id)) return false;
+    if(r.upgrade_curr<lvl && !(o&&o.unit_id===u.unit_id)) return false;
+    const ms=mains[r.slot_no]; if(ms&&!ms.has(r.pri_eff[0])) return false;
+    return true;
+  });
+  // ứng viên theo slot (lọc rune bị trội + giới hạn độ rộng)
+  const W=+$("#o-w").value||60, dimsKeys=new Set([...Object.keys(focus),...Object.keys(mins),...Object.keys(maxs)]);
+  if(dimsKeys.has("ehp")){dimsKeys.add("hp");dimsKeys.add("def");}
+  const dims=[...dimsKeys].filter(k=>k!=="ehp").map(k=>OK.indexOf(k));
+  const linW=OK.map(k=>focus[k]||0);
+  const bonusSets=new Set([1,2,3,4,5,6,7,8]);
+  const slots=[];
+  for(let sl=1;sl<=6;sl++){
+    let items=pool.filter(r=>r.slot_no===sl).map(r=>({r,c:runeContrib(u,r)}));
+    const score=it=>it.c.reduce((a,x,i)=>a+x*linW[i],0)+(focus.ehp?(it.c[0]/Math.max(1,cur.hp)+it.c[2]/Math.max(1,cur.def))*focus.ehp*cur.ehp/2:0);
+    const groups=new Map();
+    for(const it of items){const key=(!allowBroken||req[it.r.set_id]||bonusSets.has(it.r.set_id))?it.r.set_id:-1;(groups.get(key)||groups.set(key,[]).get(key)).push(it);}
+    let kept=[];
+    for(const g of groups.values()){
+      g.sort((a,b)=>score(b)-score(a)); const front=[];
+      for(const it of g){const v=dims.map(i=>it.c[i]); if(front.some(f=>f.v.every((x,j)=>x>=v[j]))) continue; front.push({it,v});}
+      kept.push(...front.map(f=>f.it));
+    }
+    const sel=new Map(), add=arr=>arr.forEach(it=>sel.set(it.r.rune_id,it));
+    add([...kept].sort((a,b)=>score(b)-score(a)).slice(0,W));
+    for(const k of Object.keys(mins)) if(k!=="ehp"){const i=OK.indexOf(k);add([...kept].sort((a,b)=>b.c[i]-a.c[i]).slice(0,Math.ceil(W/3)));}
+    for(const k of Object.keys(maxs)) if(k!=="ehp"){const i=OK.indexOf(k);add([...kept].sort((a,b)=>a.c[i]-b.c[i]).slice(0,Math.ceil(W/4)));}
+    for(const s of Object.keys(req)) add(kept.filter(it=>it.r.set_id===+s).sort((a,b)=>score(b)-score(a)).slice(0,Math.ceil(W/3)));
+    if(!allowBroken){ const bySet=new Map(); kept.forEach(it=>(bySet.get(it.r.set_id)||bySet.set(it.r.set_id,[]).get(it.r.set_id)).push(it)); for(const g of bySet.values()) add(g.sort((a,b)=>score(b)-score(a)).slice(0,6)); }
+    const list=[...sel.values()].sort((a,b)=>score(b)-score(a));
+    if(!list.length) return toast(`Không có rune hợp lệ cho slot ${sl} (kiểm tra main stat / nguồn rune / set bị loại)`);
+    slots.push(list.map(it=>({id:it.r.rune_id,set:it.r.set_id,c:it.c})));
+  }
+  // kiểm tra nhanh: điều kiện min nào không thể đạt dù lấy rune tốt nhất mỗi slot
+  { const base=optBase(u,mode,lead,totem), HP=u.con*15, bad=[];
+    const ub=OK.map((k,i)=>base[i]+slots.reduce((a,l)=>a+Math.max(...l.map(r=>r.c[i])),0));
+    ub[0]+=HP*0.45; ub[2]+=u.def*0.45; ub[3]+=u.spd*0.25; ub[1]+=u.atk*0.35; ub[4]+=36; ub[5]+=40; ub[6]+=60; ub[7]+=60;
+    for(const [k,v] of Object.entries(mins)){ if(k==="ehp") continue; const i=OK.indexOf(k); let m=ub[i]; if(["cr","res","acc"].includes(k)) m=Math.min(100,m);
+      if(m<v) bad.push(`${OLBL[k]} tối đa chỉ khoảng ${k==="spd"?Math.floor(m):Math.round(m)} (cần ${v})`); }
+    if(bad.length){ $("#o-res").innerHTML=`<div class="box"><h3>Không thể đạt mục tiêu với nguồn rune hiện tại</h3><ul>${bad.map(b=>`<li>${esc(b)}</li>`).join("")}</ul><div class="note">Ước tính rộng tay (lấy rune tốt nhất từng slot cho riêng chỉ số đó). Thử: đổi nguồn rune sang "Tất cả", cho phép set lẻ, bỏ bớt main stat bắt buộc, hoặc hạ mục tiêu.</div></div>`; $("#o-prog").textContent=""; return; } }
+  const job={slots,base:optBase(u,mode,lead,totem),req,allowBroken,focus,mins,maxs,curEhp:cur.ehp,
+    unit:{HP:u.con*15,ATK:u.atk,DEF:u.def,B:u.spd},K:+$("#o-k").value||10,timeLimit:(+$("#o-t").value||20)*1000,OK};
+  const t0=performance.now();
+  $("#o-run").textContent="Dừng"; $("#o-prog").textContent=`Đang tìm… (ứng viên mỗi slot: ${slots.map(s=>s.length).join(" / ")})`;
+  const w=new Worker(URL.createObjectURL(new Blob(["("+optWorker.toString()+")()"],{type:"text/javascript"})));
+  optRunning=w;
+  w.onmessage=e=>{
+    const m=e.data;
+    if(m.type==="progress"){$("#o-prog").textContent=`Đang tìm… đã xét ${fmt(m.nodes)} nhánh, ${m.found} build hợp lệ`;return;}
+    w.terminate(); optRunning=null; $("#o-run").textContent="Tối ưu";
+    $("#o-prog").textContent=`Xong sau ${((performance.now()-t0)/1000).toFixed(1)} giây · đã xét ${fmt(m.nodes)} nhánh${m.timedOut?" · HẾT THỜI GIAN, kết quả có thể chưa tối ưu tuyệt đối":""}`;
+    showResults(u,m.results,cur,mode,lead,totem);
+  };
+  w.onerror=e=>{optRunning=null;$("#o-run").textContent="Tối ưu";$("#o-prog").textContent="Lỗi: "+e.message;};
+  w.postMessage(job);
+}
+
+// chạy trong Web Worker: nhánh-cận (branch & bound) tìm top-K build
+function optWorker(){
+  self.onmessage=e=>{
+    const J=e.data, S=J.slots, n=9, U=J.unit;
+    const IDX={}; J.OK.forEach((k,i)=>IDX[k]=i);
+    const lin=new Array(n).fill(0); for(const k in J.focus) if(k!=="ehp") lin[IDX[k]]=J.focus[k];
+    const wE=J.focus.ehp||0;
+    const reqTotal=Object.values(J.req).reduce((a,b)=>a+b,0), free=6-reqTotal;
+    const FOURS=new Set([3,5,8,10,11,13]);
+    function bonus(cnt){
+      const b=new Array(n).fill(0), pr=id=>Math.floor((cnt[id]||0)/2), fo=id=>Math.floor((cnt[id]||0)/4);
+      b[0]+=U.HP*0.15*pr(1); b[2]+=U.DEF*0.15*pr(2); b[4]+=12*pr(4); b[7]+=20*pr(6); b[6]+=20*pr(7);
+      b[3]+=U.B*0.25*fo(3); b[1]+=U.ATK*0.35*fo(8); b[5]+=40*fo(5); return b;
+    }
+    const reqB=bonus(J.req);
+    // phần thưởng set tối đa có thể thêm ngoài set bắt buộc
+    const allow=reqB.slice(); const pairs=Math.floor(free/2);
+    allow[0]+=U.HP*0.15*pairs; allow[2]+=U.DEF*0.15*pairs; allow[4]+=12*pairs; allow[7]+=20*pairs; allow[6]+=20*pairs;
+    if(free>=4){allow[3]+=U.B*0.25; allow[1]+=U.ATK*0.35; allow[5]+=40;}
+    // cận theo slot
+    const sufMax=[],sufMin=[],sufLin=[]; sufMax[6]=new Array(n).fill(0); sufMin[6]=new Array(n).fill(0); sufLin[6]=0;
+    for(let i=5;i>=0;i--){
+      sufMax[i]=sufMax[i+1].slice(); sufMin[i]=sufMin[i+1].slice();
+      let bl=-1e18;
+      for(let k=0;k<n;k++){let mx=-1e18,mn=1e18;for(const r of S[i]){if(r.c[k]>mx)mx=r.c[k];if(r.c[k]<mn)mn=r.c[k];}sufMax[i][k]+=mx;sufMin[i][k]+=mn;}
+      for(const r of S[i]){let s=0;for(let k=0;k<n;k++) s+=lin[k]*r.c[k]; if(s>bl) bl=s;}
+      sufLin[i]=sufLin[i+1]+bl;
+    }
+    const B=J.base, caps=[null,null,null,null,100,null,100,100,null];
+    const minArr=[],maxArr=[]; let ehpMin=null,ehpMax=null;
+    for(const k in J.mins){ if(k==="ehp") ehpMin=J.mins[k]; else minArr.push([IDX[k],J.mins[k]]); }
+    for(const k in J.maxs){ if(k==="ehp") ehpMax=J.maxs[k]; else maxArr.push([IDX[k],J.maxs[k]]); }
+    const ehp=(h,d)=>h*(1140+3.5*d)/1000;
+    let baseLin=0; for(let k=0;k<n;k++) baseLin+=lin[k]*B[k];
+    let allowLin=0; for(let k=0;k<n;k++) allowLin+=lin[k]*allow[k];
+    const top=[]; let thr=-1e18, nodes=0, timedOut=false, last=Date.now(); const deadline=Date.now()+J.timeLimit;
+    const tot=new Array(n).fill(0), cnt={}, pick=[]; let linPart=0;
+    function finalize(){
+      const b=bonus(cnt), s=new Array(n);
+      for(let k=0;k<n;k++){s[k]=B[k]+tot[k]+b[k]; if(caps[k]!==null&&s[k]>caps[k]) s[k]=caps[k];}
+      s[3]=Math.ceil(s[3]-1e-9); return s;
+    }
+    function dfs(i){
+      if((++nodes&8191)===0){const now=Date.now(); if(now>deadline){timedOut=true;} if(now-last>400){last=now;self.postMessage({type:"progress",nodes,found:top.length});}}
+      if(timedOut) return;
+      const rem=6-i; let missing=0; for(const s in J.req) missing+=Math.max(0,J.req[s]-(cnt[s]||0));
+      if(missing>rem) return;
+      for(const [k,v] of minArr){ if(B[k]+tot[k]+sufMax[i][k]+allow[k] < v-(k===3?1-1e-9:0)) return; }
+      for(const [k,v] of maxArr){ if(B[k]+tot[k]+sufMin[i][k]+reqB[k] > v+(k===3?0:1e-9)) return; }
+      const hUB=B[0]+tot[0]+sufMax[i][0]+allow[0], dUB=B[2]+tot[2]+sufMax[i][2]+allow[2];
+      if(ehpMin!==null && ehp(hUB,dUB)<ehpMin) return;
+      if(ehpMax!==null && ehp(B[0]+tot[0]+sufMin[i][0]+reqB[0],B[2]+tot[2]+sufMin[i][2]+reqB[2])>ehpMax) return;
+      const ub=baseLin+linPart+sufLin[i]+allowLin+(wE?wE*ehp(hUB,dUB):0);
+      if(top.length>=J.K && ub<=thr) return;
+      if(i===6){
+        for(const s in J.req) if((cnt[s]||0)<J.req[s]) return;
+        if(!J.allowBroken) for(const s in cnt){ if(cnt[s]%(FOURS.has(+s)?4:2)!==0 && !(FOURS.has(+s)&&cnt[s]===6)) return; }
+        const s=finalize();
+        for(const [k,v] of minArr) if(s[k]<v) return;
+        for(const [k,v] of maxArr) if(s[k]>v) return;
+        const e=ehp(s[0],s[2]); if(ehpMin!==null&&e<ehpMin) return; if(ehpMax!==null&&e>ehpMax) return;
+        let val=0; for(let k=0;k<n;k++) val+=lin[k]*s[k]; val+=wE*e;
+        top.push({val,ids:pick.slice()}); top.sort((a,b)=>b.val-a.val); if(top.length>J.K) top.pop();
+        if(top.length>=J.K) thr=top[top.length-1].val;
+        return;
+      }
+      for(const r of S[i]){
+        if(missing===rem && !(J.req[r.set]&&(cnt[r.set]||0)<J.req[r.set])) continue;
+        cnt[r.set]=(cnt[r.set]||0)+1; let dl=0; for(let k=0;k<n;k++){tot[k]+=r.c[k]; dl+=lin[k]*r.c[k];} linPart+=dl; pick.push(r.id);
+        dfs(i+1);
+        pick.pop(); linPart-=dl; for(let k=0;k<n;k++) tot[k]-=r.c[k]; cnt[r.set]--;
+        if(timedOut) return;
+      }
+    }
+    dfs(0);
+    self.postMessage({type:"done",results:top,nodes,timedOut});
+  };
+}
+
+let LAST_RES=null;
+function statCompare(cur,s){
+  return ["spd","hp","atk","def","cr","cd","res","acc","ehp","eff"].map(k=>{
+    const a=cur[k]||0,b=s[k]||0,d=b-a, f=k==="eff"?(x=>x.toFixed(1)+"%"):fmt;
+    return `<span>${OLBL[k]} <b>${f(b)}</b> <span class="${d>0.5?"up":d<-0.5?"down":"muted"}">${Math.abs(d)<0.5?"":(d>0?"+":"")+(k==="eff"?d.toFixed(1):fmt(d))}</span></span>`;}).join("");
+}
+function buildStats(u,ids,mode,lead,totem){
+  const runes=ids.map(id=>RUNES.find(r=>r.rune_id===id));
+  const tot=runes.reduce((t,r)=>{const c=runeContrib(u,r);return t.map((x,i)=>x+c[i]);},new Array(9).fill(0));
+  return {runes,st:finalStats(optBase(u,mode,lead,totem),tot,bonusVec(u,setCount(runes)))};
+}
+function srcLabel(u,r){const o=OWNER.get(r.rune_id); if(!o) return "Kho"; if(o.unit_id===u.unit_id) return "đang mặc"; return "từ "+nameOf(o.unit_master_id)+" ("+EL[o.attribute]+")";}
+function showResults(u,results,cur,mode,lead,totem){
+  LAST_RES={u,mode,lead,totem,results};
+  if(!results.length){$("#o-res").innerHTML=`<div class="box">Không tìm được build thỏa điều kiện. Thử nới min/max, cho phép set lẻ, đổi nguồn rune hoặc tăng độ rộng.</div>`;return;}
+  const tau=mode==="rta"?1.5:7;
+  $("#o-res").innerHTML=`<div class="box"><h3>${elDot(u.attribute)}${esc(nameOf(u.unit_master_id))} · hiện tại</h3><div class="statline">${statCompare(cur,cur)}</div><div class="muted">Tick ${mode.toUpperCase()}: ${tickOf(cur.spd,tau)}</div></div>`+
+  results.map((res,i)=>{
+    const {runes,st}=buildStats(u,res.ids,mode,lead,totem); st.eff=runes.reduce((a,r)=>a+r._eff,0)/6;
+    const moves=runes.slice().sort((a,b)=>a.slot_no-b.slot_no).map(r=>{const same=OWNER.get(r.rune_id)?.unit_id===u.unit_id;
+      return `<div class="rune" style="${same?"opacity:.55":""}"><b>Slot ${r.slot_no} · ${SETS[r.set_id]}</b> +${r.upgrade_curr} <span style="float:right" class="muted">${esc(srcLabel(u,r))}</span><br>
+      Main ${ST[r.pri_eff[0]]} ${r.pri_eff[1]}${r.prefix_eff[0]?` · <span class="muted">innate ${ST[r.prefix_eff[0]]} ${r.prefix_eff[1]}</span>`:""}<br>${r.sec_eff.map(e=>`${ST[e[0]]} ${e[1]+(e[3]||0)}`).join(", ")}</div>`}).join("");
+    const nChange=runes.filter(r=>OWNER.get(r.rune_id)?.unit_id!==u.unit_id).length;
+    return `<div class="build"><div class="hdr"><b>#${i+1}</b>${setsLabel(setCount(runes))}<span class="muted">Tick ${tickOf(st.spd,tau)} · đổi ${nChange} rune</span><span class="spacer"></span><button class="btn" data-pin="${i}">Ghim build</button></div>
+      <div class="statline">${statCompare(cur,st)}</div><div class="runes">${moves}</div></div>`;
+  }).join("");
+}
+$("#o-res").addEventListener("click",e=>{
+  const i=e.target.dataset.pin; if(i===undefined||!LAST_RES) return;
+  const {u,mode,lead,totem,results}=LAST_RES, ids=results[+i].ids;
+  const clash=PINS.filter(p=>p.unit_id!==u.unit_id&&p.runeIds.some(id=>ids.includes(id)));
+  if(clash.length) return toast("Build này dùng rune đã ghim cho monster khác.");
+  PINS=PINS.filter(p=>p.unit_id!==u.unit_id);
+  PINS.push({unit_id:u.unit_id,runeIds:ids,mode,lead,totem,ts:Date.now()}); lsSet("sw_pins",PINS);
+  renderPins(); e.target.textContent="Đã ghim ✓"; e.target.closest(".build").classList.add("pinned");
+});
+function renderPins(){
+  if(!PINS.length){$("#o-pins").innerHTML="Chưa có build nào. Rune trong build đã ghim sẽ không được dùng cho monster khác.";return;}
+  $("#o-pins").innerHTML=PINS.map((p,i)=>{const u=UNITS.find(x=>x.unit_id===p.unit_id); if(!u) return "";
+    const {runes,st}=buildStats(u,p.runeIds,p.mode,p.lead,p.totem);
+    return `<div class="slotrow" style="color:var(--text)">${elDot(u.attribute)}<b>${esc(nameOf(u.unit_master_id))}</b> ${setsLabel(setCount(runes))} <span class="muted">SPD ${st.spd} · HP ${fmt(st.hp)} · DEF ${fmt(st.def)} · đổi ${runes.filter(r=>OWNER.get(r.rune_id)?.unit_id!==u.unit_id).length} rune</span> <button class="btn" data-unpin="${i}" style="padding:1px 8px">Bỏ ghim</button></div>`;}).join("");
+}
+function exportPins(){
+  const lines=[];
+  for(const p of PINS){const u=UNITS.find(x=>x.unit_id===p.unit_id); if(!u) continue;
+    const {runes,st}=buildStats(u,p.runeIds,p.mode,p.lead,p.totem);
+    lines.push(`== ${nameOf(u.unit_master_id)} (${EL[u.attribute]}) | SPD ${st.spd} HP ${fmt(st.hp)} ATK ${fmt(st.atk)} DEF ${fmt(st.def)} CR ${st.cr} CD ${st.cd} RES ${st.res} ACC ${st.acc}`);
+    for(const r of runes.slice().sort((a,b)=>a.slot_no-b.slot_no)){
+      const o=OWNER.get(r.rune_id); if(o&&o.unit_id===u.unit_id){lines.push(`  Slot ${r.slot_no}: giữ nguyên`);continue;}
+      lines.push(`  Slot ${r.slot_no}: ${SETS[r.set_id]} +${r.upgrade_curr} main ${ST[r.pri_eff[0]]} ${r.pri_eff[1]}${r.prefix_eff[0]?` innate ${ST[r.prefix_eff[0]]} ${r.prefix_eff[1]}`:""} | ${r.sec_eff.map(e=>`${ST[e[0]]} ${e[1]+(e[3]||0)}`).join(", ")}  [${srcLabel(u,r)}]`);
+    }
+  }
+  const ta=$("#o-exporttxt"); ta.style.display="block"; ta.value=lines.join("\n")||"Chưa có build đã ghim."; ta.select();
+}
+
+// =====================================================================
+// ---------- BUILD THEO MONSTER (RTA / GUILD) ----------
+let planInit=false, CTEAMS=lsGet("sw_teams")||{};
+const P_STATS=["spd","hp","atk","def","cr","cd","res","acc","ehp"];
+
+function analyzeMonster(mid){
+  const md=MDATA&&MDATA.monsters[String(mid)]; if(!md) return null;
+  const sk=(md.sk||[]).map(id=>MDATA.skills[String(id)]).filter(Boolean);
+  const scale={}; let dmgSkills=0;
+  const debuffs=[], buffs=[];
+  for(const s of sk){
+    if(s.f && !s.passive){dmgSkills++; for(const x of s.scales||[]) scale[x]=(scale[x]||0)+1;}
+    for(const e of s.eff||[]){
+      if(e.type==="Debuff" && !e.self) debuffs.push({skill:s.slot,name:e.name,chance:e.chance,aoe:e.aoe||s.aoe});
+      if(e.type==="Buff") buffs.push({skill:s.slot,name:e.name,aoe:e.aoe||s.aoe,self:e.self});
+    }
+  }
+  const main=["ATK","HP","DEF","SPD"].sort((a,b)=>(scale[b]||0)-(scale[a]||0))[0];
+  const primary=(scale[main]||0)>0?main:null;
+  let role;
+  if(md.arch==="Support"||(!primary)||(debuffs.length+buffs.length>=3&&md.arch!=="Attack")) role="support";
+  else if(primary==="ATK") role="atk";
+  else if(primary==="SPD") role="spd";
+  else role="bulk";
+  return {md,sk,scale,primary,role,debuffs,buffs,dmgSkills};
+}
+const ROLE_LBL={atk:"Gây damage theo ATK",bulk:"Damage theo HP/DEF (bruiser)",spd:"Damage theo SPD",support:"Hỗ trợ / khống chế"};
+
+// luật gợi ý mục tiêu: trả về [{stat,min,max,w,why}]
+function suggestTargets(u,A,mode){
+  const cur=unitStats(u,0,mode==="guild"?15:0), T=[];
+  const add=(stat,min,w,why)=>T.push({stat,min,max:null,w,why});
+  add("spd",cur.spd, mode==="rta"?2:1.5, mode==="rta"?"RTA: speed quyết định ai ra lượt trước; không để thấp hơn hiện tại, càng cao càng tốt.":"Guild: có totem; giữ speed hiện tại trở lên để không bị đội thủ/công đi trước.");
+  if(!A){ add("hp",null,1,"Chưa có dữ liệu skill: tạm ưu tiên độ trâu."); add("def",null,1,""); return T; }
+  if(A.debuffs.length) add("acc",85,0,`Có ${A.debuffs.length} hiệu ứng bất lợi lên địch (${[...new Set(A.debuffs.map(d=>d.name))].slice(0,4).join(", ")}). Tỉ lệ bị kháng = RES địch − ACC (tối thiểu 15%), nên ACC 85 đủ chạm mức sàn khi địch có RES 100.`);
+  if(A.role==="atk"){
+    add("cr",100,0,"Skill gây damage theo ATK: CR 100% để mọi đòn đều chí mạng.");
+    add("atk",null,1,"Chỉ số damage chính.");
+    add("cd",null,1,"Nhân damage khi chí mạng.");
+    if(mode==="rta") add("ehp",null,0.5,"RTA: cần đủ trâu để sống qua lượt đầu của đối thủ.");
+    else add("hp",null,0.3,"Guild: thêm chút HP.");
+  } else if(A.role==="bulk"){
+    const k=A.primary==="HP"?"hp":"def";
+    add(k,null,2,`Skill scale theo ${A.primary}: đây là chỉ số damage chính.`);
+    add("ehp",null,1,"Bruiser: vừa gây damage vừa chịu đòn.");
+    add("cr",70,0,"Đòn chí mạng tăng damage đáng kể; 70% trở lên là mức hợp lý.");
+    add("cd",null,0.5,"");
+    add("res",mode==="rta"?100:85,0,mode==="rta"?"RTA: RES 100 để kháng hiệu ứng ở mức tối đa.":"Guild: RES cao giúp kháng khống chế.");
+  } else if(A.role==="spd"){
+    add("cr",100,0,"Damage theo SPD vẫn cần chí mạng.");
+    add("cd",null,1,"");
+    add("ehp",null,mode==="rta"?1:0.5,"");
+  } else {
+    add("ehp",null,2,"Con hỗ trợ/khống chế: ưu tiên sống sót để tung skill.");
+    add("hp",null,0.5,""); add("def",null,0.5,"");
+    add("res",100,0,"Bị khống chế là mất lượt: RES 100 để kháng ở mức tối đa.");
+  }
+  return T;
+}
+function targetsFor(u,A,mode){
+  const saved=lsGet("sw_tg_"+u.unit_master_id+"_"+mode);
+  return saved||suggestTargets(u,A,mode);
+}
+function fmtStat(k,v){return v==null?"–":(["cr","cd","res","acc"].includes(k)?Math.round(v)+"%":fmt(v));}
+
+function initPlan(){
+  if(!planInit){
+    $("#p-mon").addEventListener("input",renderPlan);
+    ["#p-tmode","#p-tlead"].forEach(s=>$(s).addEventListener("input",renderPlanTeams));
+    $("#p-tadd").addEventListener("click",()=>{
+      const u=findUnit($("#p-mon").value); if(!u) return toast("Chọn monster trước");
+      const ids=[1,2,3,4].map(i=>findUnit($("#p-tm"+i).value)).filter(Boolean).map(x=>x.unit_id);
+      if(!ids.length) return toast("Chọn ít nhất 1 đồng đội");
+      const key=String(u.unit_id); (CTEAMS[key]=CTEAMS[key]||[]).push({tag:$("#p-ttag").value,ids}); lsSet("sw_teams",CTEAMS);
+      [1,2,3,4].forEach(i=>$("#p-tm"+i).value=""); renderPlanTeams();
+    });
+    $("#p-teams").addEventListener("click",e=>{
+      const d=e.target.dataset.delteam; if(d===undefined) return; const u=findUnit($("#p-mon").value); if(!u) return;
+      CTEAMS[String(u.unit_id)].splice(+d,1); lsSet("sw_teams",CTEAMS); renderPlanTeams();
+    });
+    $("#p-targets").addEventListener("click",e=>{
+      const b=e.target.closest("button[data-act]"); if(!b) return;
+      const u=findUnit($("#p-mon").value); if(!u) return; const mode=b.dataset.mode;
+      if(b.dataset.act==="save"){ lsSet("sw_tg_"+u.unit_master_id+"_"+mode,readTargets(mode)); toast("Đã lưu mục tiêu "+mode.toUpperCase()); renderPlan(); }
+      if(b.dataset.act==="reset"){ try{localStorage.removeItem("sw_tg_"+u.unit_master_id+"_"+mode)}catch(_){} renderPlan(); }
+      if(b.dataset.act==="opt"){ pushToOpt(u,mode,readTargets(mode)); }
+    });
+    planInit=true;
+  }
+  if(!MDATA){ const m=lsGet("sw_mdata"); if(m) MDATA=m; }
+  renderPlan();
+}
+function readTargets(mode){
+  return [...document.querySelectorAll(`#p-targets tr[data-mode="${mode}"]`)].map(tr=>{
+    const g=c=>{const v=tr.querySelector(c).value;return v===""?null:+v;};
+    return {stat:tr.dataset.stat,min:g(".tmin"),max:g(".tmax"),w:g(".tw")||0,why:tr.dataset.why||""};
+  });
+}
+function renderPlan(){
+  const u=findUnit($("#p-mon").value);
+  $("#p-datastate").innerHTML=MDATA?`Dữ liệu skill: ${Object.keys(MDATA.monsters).length} monster.`:`<span class="bad">Chưa có dữ liệu skill</span>: chạy <code>python sw_tick.py --names</code> rồi chọn thêm file <code>sw_monster_data.json</code>. Không có file này, gợi ý chỉ ở mức chung.`;
+  if(!u){$("#p-info").innerHTML="";$("#p-targets").innerHTML="";$("#p-teams").innerHTML="<span class='muted'>Chọn monster để xem team.</span>";return;}
+  const A=analyzeMonster(u.unit_master_id);
+  let info=`<div class="box"><h3>${elDot(u.attribute)}${esc(nameOf(u.unit_master_id))} <span class="muted">· ${u.class}★ · base SPD ${u.spd}</span></h3>`;
+  if(A){
+    const lead=A.md.lead?`${A.md.lead.attr} +${A.md.lead.amt}% (${A.md.lead.area}${A.md.lead.elem?" · "+A.md.lead.elem:""})`:"không có";
+    info+=`<div>Vai trò ước tính: <b class="accent">${ROLE_LBL[A.role]}</b> · Archetype: ${esc(A.md.arch||"?")} · Leader: ${esc(lead)}</div>
+      <div class="runes">${A.sk.map(s=>`<div class="rune"><b>S${s.slot} · ${esc(s.name)}</b>${s.passive?" <span class='muted'>(nội tại)</span>":""}${s.cd?` <span class="muted">CD ${s.cd}</span>`:""}${s.aoe?" <span class='accent'>AoE</span>":""}<br>
+        ${s.f?`Damage: <b>${esc(s.f.replace(/[{}]/g,""))}</b><br>`:""}${(s.eff||[]).map(e=>`<span class="${e.type==="Debuff"?"bad":e.type==="Buff"?"good":"muted"}">${esc(e.name)}${e.chance?" "+e.chance+"%":""}${e.self?" (bản thân)":""}</span>`).join(", ")}</div>`).join("")}</div>`;
+  } else info+=`<div class="muted">Chưa có dữ liệu skill cho monster này.</div>`;
+  $("#p-info").innerHTML=info+"</div>";
+  $("#p-targets").innerHTML=["rta","guild"].map(mode=>{
+    const T=targetsFor(u,A,mode), cur=unitStats(u,0,mode==="guild"?15:0); cur.ehp=ehpOf(cur.hp,cur.def);
+    const saved=!!lsGet("sw_tg_"+u.unit_master_id+"_"+mode);
+    const byStat=Object.fromEntries(T.map(t=>[t.stat,t]));
+    const rows=P_STATS.map(k=>{const t=byStat[k]||{stat:k,min:null,max:null,w:0,why:""};
+      const ok=(t.min==null||cur[k]>=t.min)&&(t.max==null||cur[k]<=t.max), active=t.min!=null||t.max!=null||t.w>0;
+      return `<tr data-mode="${mode}" data-stat="${k}" data-why="${esc(t.why||"")}" title="${esc(t.why||"")}"><td class="l">${OLBL[k]}</td>
+        <td><input type="number" class="tmin" value="${t.min??""}"></td><td><input type="number" class="tmax" value="${t.max??""}"></td>
+        <td><input type="number" class="tw" value="${t.w||""}" step="0.5" min="0" style="width:56px"></td>
+        <td class="${!active?"muted":ok?"good":"bad"}">${fmtStat(k,cur[k])}${active?(ok?" ✓":" ✗"):""}</td></tr>`;}).join("");
+    const whys=T.filter(t=>t.why).map(t=>`<li><b>${OLBL[t.stat]}</b>: ${esc(t.why)}</li>`).join("");
+    return `<div class="box"><h3>${mode==="rta"?"RTA":"Guild (GW / Siege)"} ${saved?"<span class='pill'>đã sửa</span>":"<span class='pill'>gợi ý</span>"}</h3>
+      <table class="mini"><tr><th class="l">Chỉ số</th><th>Min</th><th>Max</th><th>Ưu tiên</th><th>Hiện tại${mode==="guild"?" (có totem)":""}</th></tr>${rows}</table>
+      <ul class="note" style="padding-left:18px">${whys}</ul>
+      <div class="controls"><button class="btn" data-act="save" data-mode="${mode}">Lưu mục tiêu</button><button class="btn" data-act="reset" data-mode="${mode}">Về gợi ý</button><button class="filebtn" data-act="opt" data-mode="${mode}">Tối ưu theo mục tiêu →</button></div></div>`;
+  }).join("");
+  renderPlanTeams();
+}
+function deckSources(){
+  const out=[];
+  for(const d of (D.deck_list||[])){const ids=(d.unit_id_list||[]).filter(Boolean); if(ids.length) out.push({src:`Đội đã lưu (loại ${d.deck_type} · #${d.deck_seq})`,ids,leader:d.leader_unit_id});}
+  if(D.defense_deck_info&&D.defense_deck_info.unit_id_list) out.push({src:"Phòng thủ Arena",ids:D.defense_deck_info.unit_id_list.filter(Boolean),leader:D.defense_deck_info.unit_id_list[0]});
+  const sa=D.server_arena_defense_deck_info; if(sa&&sa.unit_id_list) out.push({src:"Phòng thủ server arena",ids:sa.unit_id_list.map(x=>x.unit_id||x).filter(Boolean)});
+  for(const d of (D.guildsiege_defense_deck_unit_list||[])) out.push({src:"Phòng thủ Siege",ids:(d.unit_id_list||[]).filter(Boolean)});
+  return out;
+}
+function renderPlanTeams(){
+  const u=findUnit($("#p-mon").value); if(!u) return;
+  const mode=$("#p-tmode").value, lead=+$("#p-tlead").value||0, totem=mode==="guild"?15:0, tau=mode==="guild"?7:1.5;
+  const byId=new Map(UNITS.map(x=>[x.unit_id,x]));
+  const decks=deckSources().filter(d=>d.ids.some(id=>{const x=byId.get(id);return x&&(id===u.unit_id||x.unit_master_id===u.unit_master_id);}));
+  const custom=(CTEAMS[String(u.unit_id)]||[]).map((t,i)=>({src:`Team của bạn · ${t.tag.toUpperCase()}`,ids:[u.unit_id,...t.ids],custom:i}));
+  const freq=new Map();
+  for(const d of decks) for(const id of d.ids){const x=byId.get(id); if(!x||x.unit_master_id===u.unit_master_id) continue; freq.set(id,(freq.get(id)||0)+1);}
+  const memberRow=(id,leaderId)=>{const x=byId.get(id); if(!x) return `<tr><td class="l muted" colspan="11">Monster #${id} không còn trong account</td></tr>`;
+    const st=unitStats(x,lead,totem);
+    return `<tr${x.unit_master_id===u.unit_master_id?' class="sel"':""}><td class="l">${elDot(x.attribute)}${esc(nameOf(x.unit_master_id))}${id===leaderId?" <span class='pill'>leader</span>":""}</td>
+      <td class="spd">${st.spd}</td><td>${tickOf(st.spd,tau)}</td><td>${fmt(st.hp)}</td><td>${fmt(st.def)}</td><td>${fmt(st.atk)}</td><td>${st.cr}</td><td>${st.cd}</td><td>${st.res}</td><td>${st.acc}</td><td class="l">${setsLabel(st.sets)}</td></tr>`;};
+  const head=`<tr><th class="l">Monster</th><th>SPD</th><th>Tick</th><th>HP</th><th>DEF</th><th>ATK</th><th>CR</th><th>CD</th><th>RES</th><th>ACC</th><th class="l">Set</th></tr>`;
+  const all=[...custom,...decks];
+  const top=[...freq.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $("#p-teams").innerHTML=
+    (top.length?`<div class="note" style="margin-top:0">Hay đi cùng nhất trong các đội đã lưu: ${top.map(([id,n])=>{const x=byId.get(id);return `<span class="pill">${esc(nameOf(x.unit_master_id))} ×${n}</span>`}).join("")}</div>`:"")+
+    (all.length?all.map(d=>`<div class="build"><div class="hdr"><b>${esc(d.src)}</b><span class="spacer"></span>${d.custom!==undefined?`<button class="btn" data-delteam="${d.custom}">Xóa</button>`:""}</div>
+      <div class="tablewrap" style="max-height:none"><table>${head}${d.ids.map(id=>memberRow(id,d.leader)).join("")}</table></div></div>`).join("")
+    :`<div class="muted">Monster này chưa có trong đội nào đã lưu trong game. Thêm team của bạn ở bên dưới.</div>`);
+}
+function pushToOpt(u,mode,T){
+  show("opt");
+  $("#o-mon").value=unitLabel(u); optShowCur();
+  $("#o-mode").value=mode==="rta"?"rta":"pve"; $("#o-lead").value=0; $("#o-totem").value=15;
+  for(const k of ["hp","atk","def","spd","cr","cd","res","acc","ehp","eff"]){ $("#of-"+k).checked=false; $("#ow-"+k).value=1; $("#omin-"+k).value=""; $("#omax-"+k).value=""; }
+  for(const t of T){ if(!$("#of-"+t.stat)) continue;
+    if(t.w>0){$("#of-"+t.stat).checked=true;$("#ow-"+t.stat).value=t.w;}
+    if(t.min!=null) $("#omin-"+t.stat).value=t.min; if(t.max!=null) $("#omax-"+t.stat).value=t.max; }
+  // giữ set đang mặc làm mặc định
+  const sets=Object.entries(setCount(u.runes)).filter(([id,n])=>n>=(FOUR.has(+id)?4:2)&&+id!==25).sort((a,b)=>(FOUR.has(+b[0])?1:0)-(FOUR.has(+a[0])?1:0));
+  ["#o-s1","#o-s2","#o-s3"].forEach((s,i)=>$(s).value=sets[i]?sets[i][0]:"");
+  $("#o-usecur").click();
+  toast("Đã điền mục tiêu vào Optimizer. Kiểm tra set / nguồn rune rồi bấm Tối ưu.");
+}
+</script>
+</body>
+</html>
